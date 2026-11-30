@@ -48,7 +48,8 @@ _CSS = """
 body, .gradio-container, .gradio-container .main, .gradio-container .wrap { background: transparent !important; }
 #parque { position: fixed; inset: 0; z-index: -1; background: var(--fondo) url("__DIA__") center bottom / cover no-repeat; }
 .dark #parque { background-image: url("__NOCHE__"); }
-.gradio-container { max-width: 1100px !important; color: var(--tinta); font-size: 16px; }
+.gradio-container { max-width: 1100px !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important;
+  color: var(--tinta); font-size: 16px; }
 .gradio-container footer { display: none !important; }
 .sin-caja, .sin-caja > .block { background: transparent !important; border: none !important; box-shadow: none !important; }
 .gradio-container .block:not(.sin-caja):not(.hide-container) { background: color-mix(in srgb, var(--superficie) 93%, transparent) !important;

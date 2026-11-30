@@ -5,7 +5,8 @@ Maneja Edge sin ventana con el protocolo de depuración (CDP). Necesita ``pip in
     python deploy/hf-space/probar_navegador.py URL AUDIO CAPTURA.png [light|dark] [ancho] [alto]
 
 URL: http://127.0.0.1:7860 (local) o https://<usuario>-albabird.hf.space. Imprime el tiempo hasta el resultado,
-el peso y tamaño del título, el subrayado del logotipo, la especie y si hay desbordamiento horizontal. Con
+el peso y tamaño del título, el subrayado del logotipo, la especie, los márgenes laterales del contenido (deben ser
+iguales si está centrado) y si hay desbordamiento horizontal. Con
 páginas muy altas la captura puede tardar: usar alto 1100 en escritorio. Variable EDGE para otra ruta de Edge.
 """
 import os
@@ -72,6 +73,7 @@ try:
     print(f"CDP resultado en {time.time() - t0:.1f} s | titulo h1:", js("getComputedStyle(document.querySelector('.hero h1')).fontWeight + ' ' + getComputedStyle(document.querySelector('.hero h1')).fontSize"),
           "| marca:", js("getComputedStyle(document.querySelector('a.marca')).textDecorationLine"),
           "| h2 resultado:", js("(document.querySelector('#resultado h2')||{}).textContent"))
+    print("CDP márgenes izquierdo/derecho del contenido (px):", js("(() => { const r = document.querySelector('.gradio-container').getBoundingClientRect(); return Math.round(r.left) + ' / ' + Math.round(innerWidth - r.right); })()"), flush=True)
     js("document.querySelector('#resultado') && document.querySelector('#resultado').scrollIntoView({block:'start'})")
     time.sleep(1.5)
     ancho_pag = js("Math.max(document.documentElement.scrollWidth, window.innerWidth)")
