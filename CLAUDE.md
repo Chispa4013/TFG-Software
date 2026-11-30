@@ -41,6 +41,12 @@ Arquitectura y pipeline completos: [docs/DESIGN.md](docs/DESIGN.md).
 3. El preprocesado de inferencia debe replicar el de entrenamiento (hoy **no** lo hace: KI-01). Cualquier cambio en un lado → cambiar el otro y documentarlo.
 4. No modificar ni re-subir el `.h5` sin que el usuario lo pida.
 
+## Ramas
+
+- `original`: código del TFG tal como se entregó. **Congelada: nunca commitear ni reescribir.**
+- `dev`: rama de trabajo (preparación para IA, correcciones, reformulación). Trabajar aquí o en ramas que salgan de aquí.
+- `main`: de momento igual que `original`; no tocar sin que el usuario lo pida.
+
 ## Convenciones
 
 - Idioma: código y comentarios mezclan español/inglés; respetar el idioma del fichero tocado. Docs en español.
