@@ -8,7 +8,8 @@ Reutiliza sin copiarlo el código de la aplicación Flask (carpeta ``albabird/``
 entrenamiento, agregación de predicciones, lista de especies y carga del modelo. Se ensambla con
 ``python tools/preparar_space.py`` y se publica con ``python deploy/hf-space/publicar.py``.
 
-Variables de entorno opcionales: ``MAX_UPLOAD_MB`` (30) y ``MAX_DURACION_S`` (180).
+Variables de entorno opcionales: ``MAX_UPLOAD_MB`` (30), ``MAX_DURACION_S`` (180), ``MODEL_REPO`` (repositorio
+de los pesos) y ``MODEL_REVISION`` (versión concreta de los pesos).
 """
 from __future__ import annotations
 
@@ -32,6 +33,9 @@ import gradio as gr  # noqa: E402
 import librosa  # noqa: E402
 
 AQUI = Path(__file__).resolve().parent
+
+# Los pesos no viajan con el Space: la app los descarga al arrancar de este repositorio de modelo
+os.environ.setdefault("MODEL_REPO", "chispa4013/albabird-xception")
 RAIZ = AQUI / "albabird"
 sys.path.insert(0, str(RAIZ))
 sys.path.insert(0, str(AQUI))

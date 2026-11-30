@@ -22,6 +22,13 @@ RUTA_MODELO = Path(os.environ.get(
     'MODEL_PATH',
     BASE_DIR / 'static' / 'models' / 'Modelo_xception_50_aumento_datos_division_class_weights_72%.weights.h5'))
 
+# Los pesos están en Git LFS (esta carpeta) y en un repositorio de modelo de Hugging Face. Se usan los locales si son
+# los reales; si no (p. ej. en un Space, que no los lleva), se descargan de MODEL_REPO.
+REPO_MODELO = os.environ.get('MODEL_REPO')  # p. ej. chispa4013/albabird-xception
+REVISION_MODELO = os.environ.get('MODEL_REVISION')  # commit del repositorio de modelo; sin definir, la última versión
+FICHERO_MODELO_HUB = 'xception_50_especies.weights.h5'
+TAMANO_MINIMO_PESOS = 100_000_000  # un puntero de Git LFS sin descargar pesa unos 130 bytes
+
 app = Flask(__name__)
 EXTENSIONES_PERMITIDAS = {'.wav', '.mp3', '.flac', '.ogg', '.m4a'}
 MAX_UPLOAD_MB = int(os.environ.get('MAX_UPLOAD_MB', '30'))
@@ -68,6 +75,16 @@ _modelo = None
 _bloqueo = threading.Lock()
 
 
+def ruta_pesos():
+    """Ruta de los pesos: los locales si son los reales; si no, se descargan de MODEL_REPO (se guardan en caché)."""
+    if RUTA_MODELO.is_file() and RUTA_MODELO.stat().st_size > TAMANO_MINIMO_PESOS:
+        return RUTA_MODELO
+    if REPO_MODELO:
+        from huggingface_hub import hf_hub_download
+        return Path(hf_hub_download(REPO_MODELO, FICHERO_MODELO_HUB, revision=REVISION_MODELO))
+    raise FileNotFoundError(f'No están los pesos del modelo en {RUTA_MODELO}: ejecuta `git lfs pull` o define MODEL_REPO.')
+
+
 def cargar_modelo():
     """Construye la arquitectura del entrenamiento y carga los pesos entrenados.
 
@@ -89,7 +106,7 @@ def cargar_modelo():
     outputs = tf.keras.layers.Dense(len(ESPECIES), activation="softmax")(x)
 
     modelo = tf.keras.Model(inputs, outputs)
-    modelo.load_weights(RUTA_MODELO)
+    modelo.load_weights(ruta_pesos())
     return modelo
 
 
