@@ -28,7 +28,8 @@
 </article>
 
 {% if resultados|length > 1 %}
-<h3 class="sub">Otras posibilidades</h3>
+<section class="tarjeta">
+<h3>Otras posibilidades</h3>
 <ol class="otras">
     {% for r in resultados[1:] %}
     <li data-especie>
@@ -43,9 +44,9 @@
     </li>
     {% endfor %}
 </ol>
+<p class="nota" style="margin:12px 0 0">Las probabilidades son la media de las respuestas del modelo sobre todos los cantos detectados. Es una estimación, no una certeza.</p>
+</section>
 {% endif %}
-
-<p class="nota" style="margin-top:20px">Las probabilidades son la media de las respuestas del modelo sobre todos los cantos detectados. Es una estimación, no una certeza.</p>
 {% endif %}
 
 <div class="acciones">

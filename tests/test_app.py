@@ -58,7 +58,7 @@ class Aplicacion(unittest.TestCase):
         self.assertNotIn("unpkg.com", html)
 
     def test_recursos_estaticos_de_la_interfaz(self):
-        for ruta in ("css/albabird.css", "js/subida.js", "js/progreso.js", "js/tema.js", "js/sonograma.js"):
+        for ruta in ("css/albabird.css", "js/subida.js", "js/progreso.js", "js/tema.js", "img/parque-dia.svg", "img/parque-noche.svg"):
             r = self.cliente.get(f"/static/{ruta}")
             self.assertEqual(r.status_code, 200, ruta)
             r.close()

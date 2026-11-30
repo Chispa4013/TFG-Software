@@ -22,7 +22,7 @@
 </form>
 
 <div class="cols">
-    <section>
+    <section class="tarjeta">
         <h2>Cómo funciona</h2>
         <ol class="pasos">
             <li><b>1</b><span><strong>Sube la grabación.</strong> Funciona mejor si el ave se oye con claridad y hay poco ruido de fondo.</span></li>
@@ -30,7 +30,7 @@
             <li><b>3</b><span><strong>La red neuronal opina.</strong> Se promedian sus respuestas y verás las tres especies más probables.</span></li>
         </ol>
     </section>
-    <section>
+    <section class="tarjeta">
         <h2>Qué especies reconoce</h2>
         <p>Cincuenta aves comunes de la península ibérica. Si el canto es de otra especie, el resultado no será fiable.</p>
         <details>
@@ -42,7 +42,7 @@
     </section>
 </div>
 
-<div class="gracias">
+<div class="gracias tarjeta">
     <figure><div class="logo"><img src="{{ url_for('static', filename='Agradecimientos/Esii.jfif') }}" alt="Escuela Superior de Ingeniería Informática de Albacete"></div>Especial gracias a la Escuela Superior de Informática de Albacete</figure>
     <figure><div class="logo"><img src="{{ url_for('static', filename='Agradecimientos/SAO.jfif') }}" alt="Sociedad Albacetense de Ornitología"></div>Especial gracias a la Sociedad Albacetense de Ornitología</figure>
     <figure><div class="logo"><img src="{{ url_for('static', filename='Agradecimientos/Xeno-canto.png') }}" alt="Xeno-canto"></div>Especial gracias a Xeno-canto</figure>
