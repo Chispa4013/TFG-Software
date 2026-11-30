@@ -4,6 +4,7 @@
       "Read(./**/*.h5)",
       "Read(./**/*.zip)",
       "Read(./**/*.jfif)",
+      "Read(./aplicación_TFG_AlbaBird/uploads/**)",
       "Read(./aplicación_TFG_AlbaBird/static/uploads/**)",
       "Read(./aplicación_TFG_AlbaBird/static/results/**)"
     ]

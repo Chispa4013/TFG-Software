@@ -6,6 +6,7 @@ venv/
 .ipynb_checkpoints/
 
 # Generados por la app en tiempo de ejecución
+aplicación_TFG_AlbaBird/uploads/
 aplicación_TFG_AlbaBird/static/uploads/
 aplicación_TFG_AlbaBird/static/results/
 
