@@ -133,6 +133,8 @@ Orden alfabético por nombre científico (lo impone `image_dataset_from_director
 
 ## 6. Aplicación web (as-is)
 
+> **Estado (#5):** el diagrama siguiente es el original. Ahora `/upload` valida y lanza un trabajo en segundo plano (hilo, de uno en uno), `/loading` consulta `/estado` y `/result` muestra el top 3 con foto y crédito; la interfaz es `base.html` + CSS/JS propios.
+
 ```mermaid
 sequenceDiagram
   actor U as Usuario

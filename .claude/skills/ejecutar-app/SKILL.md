@@ -28,13 +28,17 @@ La carga tarda unos segundos (Xception + 452 MB): lanzar en segundo plano (`run_
 
 ## Prueba de humo
 
+El análisis se hace en segundo plano: `/upload` redirige a `/loading`, la página consulta `/estado` (JSON con `estado`, `etapa`, `progreso`) y salta a `/result` al terminar.
+
 ```bash
-curl -s -c /tmp/c.txt -F "file=@ruta/a/audio.mp3" http://127.0.0.1:5001/upload -o /dev/null -w "%{http_code}\n"   # 302
-curl -s -b /tmp/c.txt http://127.0.0.1:5001/result | grep -o "list_conclusion.push('[^']*')" | head
+curl -s -c /tmp/c.txt -F "file=@ruta/a/audio.mp3" http://127.0.0.1:5001/upload -o /dev/null -w "%{http_code}\n"   # 302 -> /loading
+curl -s -b /tmp/c.txt http://127.0.0.1:5001/estado          # {"estado":"en_curso","etapa":"Generando espectrogramas (3 de 9)",...}
+curl -s -b /tmp/c.txt http://127.0.0.1:5001/result | grep -o 'data-especie' | wc -l   # 3 cuando ha terminado (302 a /loading si no)
 ```
 
-Se espera al menos una línea `NN.NN% Nombre común: ... Nombre científico: ...`.
-Audio de prueba: cualquier grabación corta de una de las 50 especies (no hay fixtures en el repo; usar el scratchpad, no commitear audios).
+Con el cliente de pruebas de Flask no hace falta servidor: ver `tests/test_app.py` y `tests/apoyo.py` (`esperar_resultado`).
+Audio real para probar: cualquier grabación de una de las 50 especies; no hay fixtures en el repo (no commitear audios).
+La interfaz se puede revisar con capturas: Edge sin ventana (`msedge --headless=new --screenshot=...`) no baja de ~500 px de ancho, así que para móvil hay que meter la página en un `iframe` de 390 px.
 
 ## Subidas y límites
 

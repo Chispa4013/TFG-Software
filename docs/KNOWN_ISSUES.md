@@ -17,7 +17,7 @@ Fase 1 (despliegue, estética y modelo en la app) · Fase 2 (resto).
 | #2 Inferencia robusta | KI-05, 09 | 1 (en curso) |
 | #3 App ejecutable en producción | KI-06, 08, 10, 14, 18 | 1 (en curso) |
 | #4 Subida segura y limpieza | KI-07, 12 | 1 (en curso) |
-| #5 Renovar la interfaz | KI-11, 13, 16 | 1 |
+| #5 Renovar la interfaz | KI-11, 13, 16 | 1 (en curso) |
 | #6 Corregir nombres comunes | KI-15 | 1 |
 | #7 Desplegar en un servidor público | — | 1 |
 | #8 Medir la precisión real | KI-04 | 2 |
@@ -78,7 +78,7 @@ Estado: corregido (#3): rutas con `pathlib` relativas a `BASE_DIR`; `MODEL_PATH`
 - La inferencia se ejecuta síncrona dentro del `GET /result`; la página `loading.html` solo redirige a los 200 ms (no refleja progreso real). Recargar `/result` re-ejecuta todo.
 - `model.predict` uno a uno por fragmento (lento); usar un batch.
 - Cada fragmento se renderiza con matplotlib en una figura de 32×32" (≈3200 px) para luego reducirlo a 255 px.
-Estado: parcial (#2): predicción en un solo batch (~3x más rápida en CPU con 20 imágenes: 1,44 s frente a 0,46 s). Siguen abiertos la inferencia síncrona dentro de GET /result y el render con figura de 32x32 pulgadas, que no se toca sin re-entrenar.
+Estado: corregido en lo que cabe (#2, #5): predicción en batch (~3x más rápida) y análisis en segundo plano con progreso real; recargar `/result` no recalcula. Sigue abierto el render con figura de 32x32 pulgadas, que no se toca sin re-entrenar.
 
 ### KI-10 · Alta (si se despliega) · `app.py`
 `app.secret_key = 'supersecretkey'` hardcodeado y `debug=True` (consola de Werkzeug = ejecución remota de código si se expone).
@@ -88,7 +88,7 @@ Estado: corregido (#3): `SECRET_KEY` y `FLASK_DEBUG` por entorno; `debug` desact
 ### KI-11 · Media · `templates/result.html`
 - Valores Jinja insertados dentro de strings JS (`push('{{ item }}')`): frágil ante comillas. Usar `{{ conclusion|tojson }}`.
 - Botón "Volver" con URL fija `http://127.0.0.1:5001/` → usar `url_for('index')`.
-Estado: abierto.
+Estado: corregido (#5): el resultado se pinta en el servidor (sin `push` en JS) y los enlaces usan `url_for`.
 
 ### KI-12 · Baja · `app.py`
 `static/uploads/` y `static/results/` crecen sin límite. La sesión (cookie firmada, ~4 KB) guarda listas que pueden crecer.
@@ -96,7 +96,7 @@ Estado: corregido (#4): las subidas van a `uploads/` (fuera de `static/`, que es
 
 ### KI-13 · Media *(verificar)* · `templates/result.html`
 Swiper se carga sin versión desde unpkg (`unpkg.com/swiper/...` = última). Desde Swiper 7 la clase `.swiper-container` pasó a `.swiper`; el CSS actual probablemente no aplica. Fijar versión (p. ej. `swiper@11.x.y`) y adaptar la clase. Tailwind 2 por CDN solo se usa para dos clases.
-Estado: abierto.
+Estado: corregido (#5): Tailwind y Swiper ya no se cargan; la interfaz usa CSS y JS propios sin dependencias externas.
 
 ### KI-14 · Baja · `app.py` imports
 Imports sin uso y pesados: `cv2`, `seaborn`, `IPython`, `pydub`, `requests`, `math`, `pathlib`, `soundfile`. Alargan el arranque y el `requirements`.
@@ -111,7 +111,7 @@ Estado: corregido (#6): «Alcaudón real», «Totovía», y también «Ruiseñor
 
 ### KI-16 · Baja · `app.py`, `templates/upload.html`
 Lista de clases hardcodeada en vez de guardarse junto al modelo (`class_names.json`). Rutas `static/...` en plantillas sin `url_for`. Plantillas `*.bak` duplicadas.
-Estado: parcial (#6): la lista de especies vive en `static/models/especies.json` y el nombre científico se muestra con espacio. Quedan las rutas `static/...` sin `url_for` y las plantillas `*.bak` (#5).
+Estado: parcial (#5, #6): lista de especies en `static/models/especies.json` y plantillas con `url_for`. Quedan las plantillas `*.bak`, pendientes de confirmación para borrarlas.
 
 ### KI-17 · Baja (diseño) · `app.py` `cargar_modelo`
 Para inferencia sobran `trainable`/congelado y `compile`. La cabeza `Flatten` sobre 8×8×2048 crea una `Dense(128)` de ~16.8 M parámetros: `GlobalAveragePooling2D` sería más pequeño y suele generalizar mejor (requiere re-entrenar).
