@@ -16,8 +16,11 @@ import numpy as np
 import soundfile as sf
 
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3")
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "aplicación_TFG_AlbaBird"))
+RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ / "aplicación_TFG_AlbaBird"))
+sys.path.insert(0, str(RAIZ / "tests"))
 import app as aplicacion  # noqa: E402
+from apoyo import esperar_resultado  # noqa: E402
 
 
 def wav_silencio(segundos=2.0, sr=8000):
@@ -44,12 +47,17 @@ class Subida(unittest.TestCase):
         return self.cliente.post("/upload", data={"file": (io.BytesIO(contenido), nombre)},
                                  content_type="multipart/form-data")
 
+    def sin_procesar(self):
+        """Evita que el trabajo en segundo plano borre el fichero antes de inspeccionarlo."""
+        return mock.patch.object(aplicacion, "iniciar_trabajo", return_value="0" * 32)
+
     def ficheros_en_el_arbol(self):
         return [p for p in self.raiz.rglob("*") if p.is_file()]
 
     def test_nombre_con_ruta_no_escapa_de_la_carpeta(self):
-        for nombre in ("../../evil.wav", "..\\..\\evil.wav", "/etc/passwd.wav", "a/b/c.wav"):
-            self.assertEqual(self.subir(wav_silencio(), nombre).status_code, 302, nombre)
+        with self.sin_procesar():
+            for nombre in ("../../evil.wav", "..\\..\\evil.wav", "/etc/passwd.wav", "a/b/c.wav"):
+                self.assertEqual(self.subir(wav_silencio(), nombre).status_code, 302, nombre)
         guardados = self.ficheros_en_el_arbol()
         self.assertEqual(len(guardados), 4)
         for f in guardados:
@@ -59,9 +67,10 @@ class Subida(unittest.TestCase):
     def test_la_cookie_no_revela_rutas(self):
         self.subir(wav_silencio())
         with self.cliente.session_transaction() as sesion:
-            valor = sesion["archivo"]
-        self.assertRegex(valor, r"^[0-9a-f]{32}\.wav$")
-        self.assertNotIn(str(self.raiz), str(dict(sesion)))
+            contenido = dict(sesion)
+        self.assertRegex(contenido["trabajo"], r"^[0-9a-f]{32}$")
+        self.assertNotIn(str(self.raiz), str(contenido))
+        esperar_resultado(self.cliente)
 
     def test_extension_no_permitida(self):
         r = self.subir(b"no es audio", "notas.txt")
@@ -96,8 +105,7 @@ class Subida(unittest.TestCase):
 
     def test_el_audio_se_borra_y_recargar_no_recalcula(self):
         self.subir(wav_silencio())
-        self.assertEqual(len(self.ficheros_en_el_arbol()), 1)
-        primera = self.cliente.get("/result")
+        primera = esperar_resultado(self.cliente)
         self.assertEqual(primera.status_code, 200)
         self.assertEqual(self.ficheros_en_el_arbol(), [])
         with mock.patch.object(aplicacion, "audio_a_imagenes", side_effect=AssertionError("recalculó")):
@@ -107,9 +115,9 @@ class Subida(unittest.TestCase):
                          re.findall(r"No se ha detectado[^<']*", segunda.get_data(as_text=True)))
 
     def test_si_falla_el_procesado_se_borra_igualmente_y_no_hay_error_500(self):
-        self.subir(wav_silencio())
         with mock.patch.object(aplicacion, "audio_a_imagenes", side_effect=RuntimeError("boom")):
-            r = self.cliente.get("/result")
+            self.subir(wav_silencio())
+            r = esperar_resultado(self.cliente)
         self.assertEqual(r.status_code, 200)
         self.assertIn("No se ha podido procesar", r.get_data(as_text=True))
         self.assertEqual(self.ficheros_en_el_arbol(), [])
@@ -126,9 +134,16 @@ class Subida(unittest.TestCase):
         os.utime(viejo, (hace_dos_horas, hace_dos_horas))
         reciente = self.carpeta / ("b" * 32 + ".wav")
         reciente.write_bytes(b"x")
-        self.subir(wav_silencio())
+        with self.sin_procesar():
+            self.subir(wav_silencio())
         self.assertFalse(viejo.exists())
         self.assertTrue(reciente.exists())
+
+    def test_se_olvidan_los_trabajos_antiguos(self):
+        aplicacion.TRABAJOS["viejo"] = {"estado": "listo", "etapa": "", "progreso": 1, "creado": time.time() - 7200}
+        self.subir(wav_silencio())
+        esperar_resultado(self.cliente)
+        self.assertNotIn("viejo", aplicacion.TRABAJOS)
 
 
 if __name__ == "__main__":

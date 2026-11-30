@@ -55,7 +55,7 @@ class Especies(unittest.TestCase):
         import app as aplicacion
         self.assertEqual(len(aplicacion.diccionario_especies), 50)
         self.assertEqual(aplicacion.diccionario_especies[36], ("Mosquitero común", "Phylloscopus collybita"))
-        self.assertEqual(aplicacion.diccionario_imagenes[36], "static/imagenes_especies/37.jpg")
+        self.assertEqual(aplicacion.diccionario_imagenes[36], "imagenes_especies/37.jpg")
 
 
 if __name__ == "__main__":

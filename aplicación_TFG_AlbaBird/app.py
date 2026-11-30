@@ -10,7 +10,7 @@ from pathlib import Path
 
 import librosa
 import tensorflow as tf
-from flask import Flask, request, render_template, redirect, url_for, session
+from flask import Flask, request, render_template, redirect, url_for, session, jsonify
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from preprocesado import audio_a_imagenes
@@ -46,7 +46,22 @@ with open(RUTA_ESPECIES, encoding='utf-8') as f:
     ESPECIES = json.load(f)
 
 diccionario_especies = {i: (e['comun'], e['cientifico']) for i, e in enumerate(ESPECIES)}
-diccionario_imagenes = {i: f"static/imagenes_especies/{i + 1}.jpg" for i in range(len(ESPECIES))}
+diccionario_imagenes = {i: f"imagenes_especies/{i + 1}.jpg" for i in range(len(ESPECIES))}
+
+
+def leer_creditos_fotos():
+    """Líneas «N - autor, licencia, enlace» de Reconocimiento_fotos.txt -> {N: (texto, enlace)}."""
+    creditos = {}
+    ruta = BASE_DIR / 'static' / 'imagenes_especies' / 'Reconocimiento_fotos.txt'
+    for linea in ruta.read_text(encoding='utf-8').splitlines():
+        m = re.match(r'^(\d+) - (.*?),? ?(https?://\S+)$', linea)
+        if m:
+            texto = re.sub(r'\s*-?\s*https?://\S+', '', m.group(2)).strip(' ,-')
+            creditos[int(m.group(1))] = (texto, m.group(3))
+    return creditos
+
+
+CREDITOS_FOTOS = leer_creditos_fotos()
 
 
 _modelo = None
@@ -87,12 +102,13 @@ def obtener_modelo():
     return _modelo
 
 
-@app.route('/')
-def index():
-    return render_template('upload.html')
-
 def pagina_subida(mensaje, codigo=400):
-    return render_template('upload.html', error=mensaje), codigo
+    return render_template('upload.html', error=mensaje, **datos_portada()), codigo
+
+
+def datos_portada():
+    return dict(max_mb=MAX_UPLOAD_MB, max_duracion=MAX_DURACION_S, formatos=sorted(EXTENSIONES_PERMITIDAS),
+                especies=sorted(diccionario_especies.values()))
 
 
 @app.errorhandler(RequestEntityTooLarge)
@@ -108,6 +124,72 @@ def limpiar_subidas_antiguas():
                 fichero.unlink()
         except OSError:
             pass
+
+
+# Trabajos de identificación en segundo plano. Viven en memoria de este proceso: con gunicorn hay que usar
+# un único worker (con hilos), porque otro worker no vería los trabajos.
+TRABAJOS = {}
+_bloqueo_trabajos = threading.Lock()
+_turno = threading.Lock()  # la identificación se hace de una en una; el resto espera en cola
+
+
+def actualizar_trabajo(id_trabajo, **cambios):
+    with _bloqueo_trabajos:
+        if id_trabajo in TRABAJOS:
+            TRABAJOS[id_trabajo].update(cambios)
+
+
+def construir_resultados(resultado):
+    """[(clase, probabilidad)] -> lista de diccionarios para la plantilla."""
+    salida = []
+    for clase, probabilidad in resultado:
+        credito, enlace = CREDITOS_FOTOS.get(clase + 1, ('', ''))
+        salida.append({'comun': diccionario_especies[clase][0], 'cientifico': diccionario_especies[clase][1],
+                       'porcentaje': round(probabilidad * 100, 1), 'foto': diccionario_imagenes[clase],
+                       'credito': credito, 'enlace': enlace})
+    return salida
+
+
+def ejecutar_trabajo(id_trabajo, ruta):
+    """Procesa el audio, guarda el resultado en el trabajo y borra el fichero (también si falla)."""
+    try:
+        with _turno:
+            def progreso(etapa, fraccion):
+                actualizar_trabajo(id_trabajo, estado='en_curso', etapa=etapa, progreso=fraccion)
+
+            imagenes = audio_a_imagenes(ruta, progreso=progreso)
+            if len(imagenes) == 0:
+                actualizar_trabajo(id_trabajo, estado='listo', etapa='Terminado', progreso=1.0, resultados=[],
+                                   aviso='No se ha detectado ningún canto en el audio. '
+                                         'Prueba con una grabación más larga o con menos silencio.')
+                return
+            progreso('Identificando la especie', 0.92)
+            resultado = agregar(obtener_modelo().predict(imagenes, batch_size=16, verbose=0))
+            actualizar_trabajo(
+                id_trabajo, estado='listo', etapa='Terminado', progreso=1.0, resultados=construir_resultados(resultado),
+                aviso='' if es_fiable(resultado) else 'Resultado poco fiable: el modelo no está seguro de ninguna especie.')
+    except Exception:
+        logging.getLogger(__name__).exception('Error al procesar el audio')
+        actualizar_trabajo(id_trabajo, estado='error', etapa='Error', progreso=1.0, resultados=[],
+                           aviso='No se ha podido procesar el audio.')
+    finally:
+        Path(ruta).unlink(missing_ok=True)
+
+
+def iniciar_trabajo(ruta):
+    ahora = time.time()
+    with _bloqueo_trabajos:
+        for id_viejo in [k for k, v in TRABAJOS.items() if ahora - v['creado'] > MAX_EDAD_SUBIDAS_S]:
+            del TRABAJOS[id_viejo]
+        id_trabajo = uuid.uuid4().hex
+        TRABAJOS[id_trabajo] = {'estado': 'en_cola', 'etapa': 'En cola', 'progreso': 0.0, 'creado': ahora}
+    threading.Thread(target=ejecutar_trabajo, args=(id_trabajo, ruta), daemon=True).start()
+    return id_trabajo
+
+
+@app.route('/')
+def index():
+    return render_template('upload.html', error=None, **datos_portada())
 
 
 @app.route('/upload', methods=['POST'])
@@ -135,58 +217,42 @@ def upload_file():
         ruta.unlink(missing_ok=True)
         return pagina_subida(f'El audio dura {duracion:.0f} s y el máximo es {MAX_DURACION_S} s.')
 
-    for clave in ('conclusion', 'img_paths', 'aviso'):
+    for clave in ('resultados', 'aviso'):
         session.pop(clave, None)
-    session['archivo'] = nombre  # solo el nombre generado: la cookie no revela rutas del servidor
+    session['trabajo'] = iniciar_trabajo(ruta)  # solo un identificador: la cookie no revela rutas del servidor
     return redirect(url_for('loading'))
 
 
 @app.route('/loading')
 def loading():
-    return render_template('loading.html', redirect_url=url_for('result'))
+    if session.get('trabajo') not in TRABAJOS:
+        return redirect(url_for('result'))
+    return render_template('loading.html')
+
+
+@app.route('/estado')
+def estado():
+    trabajo = TRABAJOS.get(session.get('trabajo'))
+    if trabajo is None:
+        return jsonify(estado='desconocido', etapa='', progreso=0), 404
+    return jsonify(estado=trabajo['estado'], etapa=trabajo['etapa'], progreso=round(trabajo['progreso'], 3))
 
 
 @app.route('/result')
 def result():
-    nombre = session.get('archivo')
-    if nombre:
-        inferencia(nombre)
-    if 'conclusion' not in session:
+    id_trabajo = session.get('trabajo')
+    trabajo = TRABAJOS.get(id_trabajo)
+    if trabajo is not None:
+        if trabajo['estado'] not in ('listo', 'error'):
+            return redirect(url_for('loading'))
+        session['resultados'] = trabajo['resultados']  # recargar la página no recalcula
+        session['aviso'] = trabajo['aviso']
+        with _bloqueo_trabajos:
+            TRABAJOS.pop(id_trabajo, None)
+    session.pop('trabajo', None)
+    if 'resultados' not in session:
         return redirect(url_for('index'))
-    return render_template('result.html', conclusion=session['conclusion'], image_paths=session['img_paths'],
-                           aviso=session.get('aviso', ''))
-
-
-def inferencia(nombre):
-    """Procesa la subida, guarda el resultado en la sesión y borra el audio (recargar la página no recalcula)."""
-    ruta = Path(app.config['UPLOAD_FOLDER']) / nombre
-    session.pop('archivo', None)
-    if not NOMBRE_SUBIDA.match(nombre) or not ruta.is_file():
-        return
-    try:
-        imagenes = audio_a_imagenes(ruta)
-    except Exception:
-        logging.getLogger(__name__).exception('Error al procesar el audio')
-        session['conclusion'], session['img_paths'] = [], []
-        session['aviso'] = 'No se ha podido procesar el audio.'
-        return
-    finally:
-        ruta.unlink(missing_ok=True)
-
-    if len(imagenes) == 0:
-        session['conclusion'] = []
-        session['img_paths'] = []
-        session['aviso'] = 'No se ha detectado ningún canto en el audio. Prueba con una grabación más larga o con menos silencio.'
-        return
-
-    resultado = agregar(obtener_modelo().predict(imagenes, batch_size=16, verbose=0))
-
-    session['conclusion'] = [
-        f"{prob * 100:.2f}% Nombre común: {diccionario_especies[clase][0]} Nombre científico: {diccionario_especies[clase][1]}"
-        for clase, prob in resultado
-    ]
-    session['img_paths'] = [diccionario_imagenes[clase] for clase, _ in resultado]
-    session['aviso'] = '' if es_fiable(resultado) else 'Resultado poco fiable: el modelo no está seguro de ninguna especie.'
+    return render_template('result.html', resultados=session['resultados'], aviso=session.get('aviso', ''))
 
 
 if __name__ == "__main__":

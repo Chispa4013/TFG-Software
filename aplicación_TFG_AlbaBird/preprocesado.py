@@ -92,16 +92,30 @@ def redimensionar(imagen, tamano=TAM_IMAGEN):
     return (izquierda + (derecha - izquierda) * t_x[None, :, None]).astype(np.float32)
 
 
-def audio_a_imagenes(ruta):
+def audio_a_imagenes(ruta, progreso=None):
     """Audio -> array (n_fragmentos, 255, 255, 3) float32 en 0-255, listo para model.predict.
 
     Un audio sin fragmentos con energía (silencio) devuelve un array con n_fragmentos = 0.
+    progreso: función opcional progreso(etapa, fraccion) con fraccion entre 0 y 0,9; no afecta al resultado.
     """
+    def avisar(etapa, fraccion):
+        if progreso:
+            progreso(etapa, fraccion)
+
+    vacio = np.empty((0, *TAM_IMAGEN, 3), dtype=np.float32)
+    avisar("Leyendo el audio", 0.02)
     audio = cargar_y_normalizar(ruta)
     if not np.any(audio):  # noisereduce devuelve NaN con silencio digital puro
-        return np.empty((0, *TAM_IMAGEN, 3), dtype=np.float32)
+        return vacio
+    avisar("Reduciendo el ruido", 0.15)
     audio = reducir_ruido(audio)
-    imagenes =[redimensionar(fragmento_a_jpg(audio[inicio:fin])) for inicio, fin in trocear(audio)]
-    if not imagenes:
-        return np.empty((0, *TAM_IMAGEN, 3), dtype=np.float32)
+    avisar("Buscando cantos", 0.30)
+    tramos = trocear(audio)
+    if len(tramos) == 0:
+        return vacio
+
+    imagenes = []
+    for k, (inicio, fin) in enumerate(tramos):
+        avisar(f"Generando espectrogramas ({k + 1} de {len(tramos)})", 0.35 + 0.55 * k / len(tramos))
+        imagenes.append(redimensionar(fragmento_a_jpg(audio[inicio:fin])))
     return np.stack(imagenes)

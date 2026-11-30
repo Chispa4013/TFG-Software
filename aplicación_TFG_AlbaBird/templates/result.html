@@ -1,177 +1,54 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Resultado del procesamiento</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css">
-    <style>
-        body {
-            background-color: #f5f5f5; /* Fondo blanco */
-            color: #333; /* Texto negro */
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            padding: 0;
-            position: relative;
-        }
-        .swiper-container {
-            width: 100%;
-            max-width: 600px;
-            background-color: #fff; /* Fondo blanco */
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Sombra suave */
-            overflow: hidden;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        .swiper-slide {
-            background-color: #fff;
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            width: 100%; /* Ancho fijo para las slides */
-            height: 400px; /* Altura fija para las slides */
-        }
-        .swiper-slide img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover; /* Ajusta la imagen para cubrir el área de la slide */
-        }
-        .text-container {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            padding: 10px;
-            background-color: rgba(0, 0, 0, 0.5);
-            color: white;
-            text-align: center;
-            font-size: 14px;
-        }
-        h1 {
-            color: #007BFF; /* Azul claro */
-            font-size: 24px;
-            font-weight: bold;
-            text-align: center;
-            margin: 20px 0;
-        }
-        .btn-back {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            background-color: #007BFF;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            padding: 10px 20px;
-            cursor: pointer;
-            transition: background-color 0.3s ease;
-        }
-        .btn-back:hover {
-            background-color: #0056b3;
-        }
-    </style>
-</head>
-<body>
+{% extends 'base.html' %}
+{% block titulo %}Resultado · AlbaBird{% endblock %}
+
+{% block hero %}
+<div class="hero corto">
+    <h1>Resultado</h1>
+    <p>{% if resultados %}Estas son las especies que mejor encajan con el audio.{% else %}No hemos podido identificar ninguna especie.{% endif %}</p>
+</div>
+{% endblock %}
+
+{% block contenido %}
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+
+{% if resultados %}
+{% set principal = resultados[0] %}
+<article class="tarjeta principal" data-especie>
+    <img class="foto" src="{{ url_for('static', filename=principal.foto) }}" alt="{{ principal.comun }} ({{ principal.cientifico }})">
     <div>
-        <h1 class="text-3xl font-bold mb-4 mt-2">Resultado del procesamiento</h1>
-        {% if aviso %}<p style="text-align:center;color:#b45309;margin-bottom:12px;">{{ aviso }}</p>{% endif %}
-
-        <div class="swiper-container">
-            <div class="swiper-wrapper" id="swiper-wrapper">
-                <!-- Slides will be inserted here by JavaScript -->
-            </div>
-            <!-- Add Pagination -->
-            <div class="swiper-pagination"></div>
-            <!-- Add Navigation -->
-            <div class="swiper-button-next"></div>
-            <div class="swiper-button-prev"></div>
+        <p class="etiqueta">Especie más probable</p>
+        <h2>{{ principal.comun }}</h2>
+        <p class="cientifico">{{ principal.cientifico }}</p>
+        <div class="medida">
+            <div class="barra" role="img" aria-label="Probabilidad {{ '%.0f'|format(principal.porcentaje) }} por ciento"><span style="width: {{ principal.porcentaje }}%"></span></div>
+            <strong>{{ '%.0f'|format(principal.porcentaje) }} %</strong>
         </div>
-
-        <button onclick="goBack()" class="btn-back">
-            Volver
-        </button>
+        {% if principal.credito %}<p class="credito">Foto: {{ principal.credito }} · <a href="{{ principal.enlace }}" rel="noopener">fuente</a></p>{% endif %}
     </div>
+</article>
 
-    <script>var list_images = []</script>
-
-    {% for image in image_paths %}
-        <script>list_images.push('{{ image }}')</script>
+{% if resultados|length > 1 %}
+<h3 class="sub">Otras posibilidades</h3>
+<ol class="otras">
+    {% for r in resultados[1:] %}
+    <li data-especie>
+        <img src="{{ url_for('static', filename=r.foto) }}" alt="{{ r.comun }} ({{ r.cientifico }})" loading="lazy">
+        <div>
+            <p class="nombre" style="margin:0 0 6px">{{ r.comun }} <i>{{ r.cientifico }}</i></p>
+            <div class="medida">
+                <div class="barra" role="img" aria-label="Probabilidad {{ '%.0f'|format(r.porcentaje) }} por ciento"><span style="width: {{ r.porcentaje }}%"></span></div>
+                <strong>{{ '%.0f'|format(r.porcentaje) }} %</strong>
+            </div>
+        </div>
+    </li>
     {% endfor %}
+</ol>
+{% endif %}
 
-    <script>var list_conclusion = []</script>
+<p class="nota" style="margin-top:20px">Las probabilidades son la media de las respuestas del modelo sobre todos los cantos detectados. Es una estimación, no una certeza.</p>
+{% endif %}
 
-    {% for item in conclusion %}
-        <script>list_conclusion.push('{{ item }}')</script>
-    {% endfor %}
-
-    <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
-    <script>
-        console.log(list_images);
-
-        const swiperWrapper = document.getElementById('swiper-wrapper');
-
-        for (let i = 0; i < list_images.length; i++) {
-            const imageSrc = list_images[i];
-            const description = list_conclusion[i] || ''; 
-
-            const slide = document.createElement('div');
-            slide.classList.add('swiper-slide');
-
-            const img = document.createElement('img');
-            img.src = imageSrc;
-            img.alt = description;
-
-            const textContainer = document.createElement('div');
-            textContainer.classList.add('text-container');
-            textContainer.textContent = description;
-
-            slide.appendChild(img);
-            slide.appendChild(textContainer);
-            swiperWrapper.appendChild(slide);
-        }
-
-        const swiper = new Swiper('.swiper-container', {
-            loop: true,
-            pagination: {
-                el: '.swiper-pagination',
-                clickable: true,
-            },
-            navigation: {
-                nextEl: '.swiper-button-next',
-                prevEl: '.swiper-button-prev',
-            },
-        });
-
-        function goBack() {
-            window.location.href = 'http://127.0.0.1:5001/'; 
-        }
-    </script>
-</body>
-</html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+<div class="acciones">
+    <a class="boton" href="{{ url_for('index') }}">Clasificar otro audio</a>
+</div>
+{% endblock %}
