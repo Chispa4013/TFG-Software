@@ -28,6 +28,7 @@ import tensorflow as tf
 from flask import Flask, request, render_template, redirect, url_for, session
 
 from preprocesado import audio_a_imagenes
+from agregacion import agregar, es_fiable
 
 app = Flask(__name__)
 app.config['UPLOAD_FOLDER'] = 'static/uploads/'
@@ -201,37 +202,26 @@ def result():
     inferencia()
     conclusion = session.get('conclusion', '')
     img_paths = session.get('img_paths', '')
-    return render_template('result.html', conclusion=conclusion, image_paths=img_paths)
+    aviso = session.get('aviso', '')
+    return render_template('result.html', conclusion=conclusion, image_paths=img_paths, aviso=aviso)
 
 def inferencia():
-    filepath = session.get('filepath', '')
-    
-    imagenes = audio_a_imagenes(filepath)
-    pred = []
-    rutas_static_img = []
-    dict_count = {}
-    conclusion = []
-    conclusion_par = []
+    imagenes = audio_a_imagenes(session.get('filepath', ''))
 
-    for imagen_array in imagenes:
-        pred.append(np.argmax(model.predict(np.expand_dims(imagen_array, axis=0))))
-    
-    for p in pred:
-        if not p in dict_count.keys():
-            dict_count[p] = 0
-        dict_count[p] += 1
-    
-    for bird in set(dict_count.keys()):
-        conclusion_par.append((dict_count[bird] / len(pred) * 100, f"{(dict_count[bird] / len(pred) * 100):.2f}% Nombre común: {diccionario_especies[bird][0]} Nombre científico: {diccionario_especies[bird][1]}", bird))
+    if len(imagenes) == 0:
+        session['conclusion'] = []
+        session['img_paths'] = []
+        session['aviso'] = 'No se ha detectado ningún canto en el audio. Prueba con una grabación más larga o con menos silencio.'
+        return
 
-    conclusion_par.sort(key=lambda x: x[0], reverse = True)
-        
-    for bird in conclusion_par:
-        conclusion.append(bird[1])
-        rutas_static_img.append(diccionario_imagenes[bird[2]])
+    resultado = agregar(model.predict(imagenes, batch_size=16, verbose=0))
 
-    session['conclusion'] = conclusion
-    session['img_paths'] = rutas_static_img
+    session['conclusion'] = [
+        f"{prob * 100:.2f}% Nombre común: {diccionario_especies[clase][0]} Nombre científico: {diccionario_especies[clase][1]}"
+        for clase, prob in resultado
+    ]
+    session['img_paths'] = [diccionario_imagenes[clase] for clase, _ in resultado]
+    session['aviso'] = '' if es_fiable(resultado) else 'Resultado poco fiable: el modelo no está seguro de ninguna especie.'
 
 if __name__ == "__main__":
     model = cargar_modelo()

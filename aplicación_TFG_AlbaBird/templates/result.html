@@ -81,6 +81,7 @@
 <body>
     <div>
         <h1 class="text-3xl font-bold mb-4 mt-2">Resultado del procesamiento</h1>
+        {% if aviso %}<p style="text-align:center;color:#b45309;margin-bottom:12px;">{{ aviso }}</p>{% endif %}
 
         <div class="swiper-container">
             <div class="swiper-wrapper" id="swiper-wrapper">
