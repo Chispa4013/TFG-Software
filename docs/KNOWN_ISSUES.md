@@ -14,7 +14,7 @@ Fase 1 (despliegue, estética y modelo en la app) · Fase 2 (resto).
 | Issue | Cubre | Fase |
 |---|---|---|
 | #1 Igualar el preprocesado de inferencia | KI-01, 02, 03 | 1 (en curso) |
-| #2 Inferencia robusta | KI-05, 09 | 1 |
+| #2 Inferencia robusta | KI-05, 09 | 1 (en curso) |
 | #3 App ejecutable en producción | KI-06, 08, 10, 14, 18 | 1 |
 | #4 Subida segura y limpieza | KI-07, 12 | 1 |
 | #5 Renovar la interfaz | KI-11, 13, 16 | 1 |
@@ -55,7 +55,7 @@ Estado: abierto.
 - Agregación por voto mayoritario de `argmax`; se pierde la confianza. Mejor: media de probabilidades (o log-probs) por grabación.
 - Sin umbral ni clase "desconocido": cualquier audio (voz, ruido) devuelve una especie.
 - Si `librosa.effects.split` no devuelve fragmentos → `len(pred)==0` → `ZeroDivisionError`.
-Estado: abierto.
+Estado: corregido en `agregacion.py` y `app.py` (#2): media de probabilidades, top 3, aviso por umbral y mensaje claro sin fragmentos. El umbral 0,30 es provisional, sin calibrar (#8).
 
 ## B. Aplicación Flask
 
@@ -78,7 +78,7 @@ Estado: abierto.
 - La inferencia se ejecuta síncrona dentro del `GET /result`; la página `loading.html` solo redirige a los 200 ms (no refleja progreso real). Recargar `/result` re-ejecuta todo.
 - `model.predict` uno a uno por fragmento (lento); usar un batch.
 - Cada fragmento se renderiza con matplotlib en una figura de 32×32" (≈3200 px) para luego reducirlo a 255 px.
-Estado: abierto.
+Estado: parcial (#2): predicción en un solo batch (~3x más rápida en CPU con 20 imágenes: 1,44 s frente a 0,46 s). Siguen abiertos la inferencia síncrona dentro de GET /result y el render con figura de 32x32 pulgadas, que no se toca sin re-entrenar.
 
 ### KI-10 · Alta (si se despliega) · `app.py`
 `app.secret_key = 'supersecretkey'` hardcodeado y `debug=True` (consola de Werkzeug = ejecución remota de código si se expone).
