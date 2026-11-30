@@ -1,3 +1,4 @@
+import json
 import logging
 import os
 import re
@@ -16,6 +17,7 @@ from preprocesado import audio_a_imagenes
 from agregacion import agregar, es_fiable
 
 BASE_DIR = Path(__file__).resolve().parent
+RUTA_ESPECIES = BASE_DIR / 'static' / 'models' / 'especies.json'
 RUTA_MODELO = Path(os.environ.get(
     'MODEL_PATH',
     BASE_DIR / 'static' / 'models' / 'Modelo_xception_50_aumento_datos_division_class_weights_72%.weights.h5'))
@@ -39,69 +41,13 @@ if not app.secret_key:
     logging.getLogger(__name__).warning('SECRET_KEY no definida: se usa una clave aleatoria de este proceso.')
 
 
-lista_pajaros = [
-    ('Gavilán común', 'Accipiter_nisus'),
-    ('Mito común', 'Aegithalos_caudatus'),
-    ('Alondra común', 'Alauda_arvensis'),
-    ('Perdiz roja', 'Alectoris_rufa'),
-    ('Ánade real', 'Anas_platyrhynchos'),
-    ('Bisbita común', 'Anthus_pratensis'),
-    ('Vencejo común', 'Apus_apus'),
-    ('Garza real', 'Ardea_cinerea'),
-    ('Búho chico', 'Asio_otus'),
-    ('Busardo ratonero', 'Buteo_buteo'),
-    ('Jilguero europeo', 'Carduelis_carduelis'),
-    ('Cetia ruiseñor', 'Cettia_cetti'),
-    ('Chorlitejo chico', 'Charadrius_dubius'),
-    ('Aguilucho cenizo', 'Circus_pygargus'),
-    ('Paloma bravía', 'Columba_livia'),
-    ('Cuervo grande', 'Corvus_corax'),
-    ('Cuco común', 'Cuculus_canorus'),
-    ('Herrerillo común', 'Cyanistes_caeruleus'),
-    ('Avión común', 'Delichon_urbicum'),
-    ('Escribano soteño', 'Emberiza_cirlus'),
-    ('Petirrojo europeo', 'Erithacus_rubecula'),
-    ('Cernícalo vulgar', 'Falco_tinnunculus'),
-    ('Papamoscas cerrojillo', 'Ficedula_hypoleuca'),
-    ('Cogujada común', 'Galerida_cristata'),
-    ('Golondrina común', 'Hirundo_rustica'),
-    ('Alcaudón común', 'Lanius_meridionalis'),
-    ('Terrera común', 'Lullula_arborea'),
-    ('Ruiseñor común', 'Luscinia_megarhynchos'),
-    ('Abejaruco europeo', 'Merops_apiaster'),
-    ('Milano negro', 'Milvus_migrans'),
-    ('Papamoscas gris', 'Muscicapa_striata'),
-    ('Oropéndola europea', 'Oriolus_oriolus'),
-    ('Carbonero común', 'Parus_major'),
-    ('Gorrión común', 'Passer_domesticus'),
-    ('Abejero europeo', 'Pernis_apivorus'),
-    ('Colirrojo tizón', 'Phoenicurus_ochruros'),
-    ('Mosquitero común', 'Phylloscopus_collybita'),
-    ('Urraca común', 'Pica_pica'),
-    ('Chorlito dorado europeo', 'Pluvialis_apricaria'),
-    ('Chova piquirroja', 'Pyrrhocorax_pyrrhocorax'),
-    ('Reyezuelo sencillo', 'Regulus_regulus'),
-    ('Tarabilla común', 'Saxicola_rubicola'),
-    ('Becada común', 'Scolopax_rusticola'),
-    ('Tórtola europea', 'Streptopelia_turtur'),
-    ('Estornino pinto', 'Sturnus_vulgaris'),
-    ('Vencejo real', 'Tachymarptis_melba'),
-    ('Chochín común', 'Troglodytes_troglodytes'),
-    ('Mirlo común', 'Turdus_merula'),
-    ('Abubilla europea', 'Upupa_epops'),
-    ('Avefría europea', 'Vanellus_vanellus')
-]
+# Especies en el orden de salida del modelo (= orden alfabético de las carpetas de entrenamiento)
+with open(RUTA_ESPECIES, encoding='utf-8') as f:
+    ESPECIES = json.load(f)
 
+diccionario_especies = {i: (e['comun'], e['cientifico']) for i, e in enumerate(ESPECIES)}
+diccionario_imagenes = {i: f"static/imagenes_especies/{i + 1}.jpg" for i in range(len(ESPECIES))}
 
-
-# Crear el diccionario
-diccionario_especies = {}
-diccionario_imagenes = {}
-
-
-for i in range(0, len(lista_pajaros)):
-    diccionario_especies[i] = lista_pajaros[i]
-    diccionario_imagenes[i] = "static/imagenes_especies/"+ str(i+1) +".jpg"
 
 _modelo = None
 _bloqueo = threading.Lock()
@@ -125,7 +71,7 @@ def cargar_modelo():
     x = tf.keras.layers.Dropout(0.5)(x)
     x = tf.keras.layers.Dense(256, activation="relu")(x)
     x = tf.keras.layers.Dropout(0.5)(x)
-    outputs = tf.keras.layers.Dense(50, activation="softmax")(x)
+    outputs = tf.keras.layers.Dense(len(ESPECIES), activation="softmax")(x)
 
     modelo = tf.keras.Model(inputs, outputs)
     modelo.load_weights(RUTA_MODELO)
