@@ -1,0 +1,37 @@
+---
+name: ejecutar-app
+description: Arranca y prueba la aplicación web Flask AlbaBird (aplicación_TFG_AlbaBird/app.py) en local, incluida una prueba de humo con un audio. Usar cuando haya que ejecutar la app, comprobar que un cambio funciona o depurar errores de arranque/inferencia.
+---
+
+# Ejecutar la app AlbaBird
+
+## Requisitos
+
+- Pesos LFS descargados: `git lfs pull` (el `.h5` debe pesar ~452 MB, no ~130 bytes de puntero).
+  Comprobar: `git lfs ls-files` y tamaño con `ls -la aplicación_TFG_AlbaBird/static/models`.
+- `pip install -r requirements.txt` en un venv (TF ≥ 2.16 / Keras 3). ffmpeg en PATH para mp3.
+
+## Arranque
+
+```bash
+cd "aplicación_TFG_AlbaBird"      # obligatorio: rutas relativas a static/
+python app.py                     # http://127.0.0.1:5001 , debug=True
+```
+
+- **No** usar `flask run` ni gunicorn: `model` solo se crea dentro de `if __name__ == "__main__"` (KI-06).
+- La carga del modelo tarda (Xception + 452 MB). Lanzar en segundo plano (`run_in_background`) y esperar a ver `Running on`.
+- La ruta del modelo usa `\\` (KI-08): en Linux/WSL falla.
+
+## Prueba de humo
+
+```bash
+curl -s -c /tmp/c.txt -F "file=@ruta/a/audio.mp3" http://127.0.0.1:5001/upload -o /dev/null -w "%{http_code}\n"   # 302
+curl -s -b /tmp/c.txt http://127.0.0.1:5001/result | grep -o "list_conclusion.push('[^']*')" | head
+```
+
+Se espera al menos una línea `NN.NN% Nombre común: ... Nombre científico: ...`.
+Audio de prueba: cualquier grabación corta de una de las 50 especies (no hay fixtures en el repo; usar el scratchpad, no commitear audios).
+
+## Efectos secundarios
+
+Cada petición deja ficheros en `static/uploads/` y `static/results/` que nunca se borran (KI-12). Limpiarlos tras probar.

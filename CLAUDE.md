@@ -1,0 +1,57 @@
+# AlbaBird — Clasificador de aves por su canto (TFG)
+
+Clasificación de 50 especies de aves de la península ibérica a partir de audio.
+Audio → mel-espectrograma (imagen) → CNN Xception (transfer learning) → web Flask.
+Código de 2024, **sin tests y con errores conocidos**: ver [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
+Arquitectura y pipeline completos: [docs/DESIGN.md](docs/DESIGN.md).
+
+## Mapa del repo
+
+| Ruta | Qué es | ¿Leer? |
+|---|---|---|
+| `Pre-procesamiento.ipynb` | Descarga Xeno-canto + preprocesado + aumento → datasets de imágenes | Usar skill `leer-notebook` |
+| `tfg-trabajo.ipynb` | Entrenamiento/evaluación (Kaggle): VGG19, Xception, CNN propia, ensemble | Usar skill `leer-notebook` (560 KB, casi todo outputs) |
+| `aplicación_TFG_AlbaBird/app.py` | App Flask: subida → inferencia → resultado | Sí, ~280 líneas |
+| `aplicación_TFG_AlbaBird/templates/*.html` | Vistas Jinja. Los `*.bak` son copias antiguas: ignorar | Solo si se toca UI |
+| `aplicación_TFG_AlbaBird/static/models/*.weights.h5` | Pesos Xception (452 MB, Git LFS) | **Nunca** |
+| `aplicación_TFG_AlbaBird/static/datos/*.txt`, `imagenes_especies/*.txt` | Créditos/licencias (500 KB) | No; usar `grep`/`head` |
+| `aplicación_TFG_AlbaBird/static/imagenes_especies/N.jpg` | Foto de la especie con índice N-1 | No |
+| `Trabajo_TFG_Javier_Senabre.pdf` | Memoria del TFG (~70 págs) | Usar skill `consultar-memoria` |
+| `TFG-Software.zip` | Copia comprimida, sin trackear | **Nunca** |
+
+## Ahorro de tokens (obligatorio)
+
+- Notebooks: **no** abrir con Read. `python .claude/skills/leer-notebook/scripts/nb_peek.py <nb> --list` y luego `--cells a-b`.
+- PDF: `pdftotext -f P -l P` sobre páginas concretas (índice en la skill `consultar-memoria`). No hay `pdftoppm`.
+- Ficheros grandes de texto: `grep`/`head`, nunca completos.
+- No re-derivar el pipeline leyendo código: el contrato está en `docs/DESIGN.md` §3 y en la skill `pipeline-audio`.
+
+## Entorno
+
+- Windows 10 + Git Bash/PowerShell. Python 3.10 local; notebooks: 3.11 (preproceso local) y 3.10 (Kaggle).
+- Keras 3 / TensorFlow ≥ 2.16 (el sufijo `.weights.h5` lo exige). ffmpeg en PATH (pydub/librosa para mp3).
+- Dependencias inferidas en [requirements.txt](requirements.txt) (sin verificar versiones exactas).
+- Ejecutar la app: skill `ejecutar-app`. **Hay que lanzar desde `aplicación_TFG_AlbaBird/`** (rutas relativas).
+
+## Invariantes que NO se pueden romper
+
+1. **Orden de clases** = orden alfabético de carpetas por nombre científico (`image_dataset_from_directory`).
+   `lista_pajaros` en `app.py` y las fotos `N.jpg` dependen de ese orden. Las 50 clases y su índice están en `docs/DESIGN.md` §5.
+2. La arquitectura en `cargar_modelo()` debe coincidir capa a capa con la del entrenamiento o `load_weights` falla.
+3. El preprocesado de inferencia debe replicar el de entrenamiento (hoy **no** lo hace: KI-01). Cualquier cambio en un lado → cambiar el otro y documentarlo.
+4. No modificar ni re-subir el `.h5` sin que el usuario lo pida.
+
+## Convenciones
+
+- Idioma: código y comentarios mezclan español/inglés; respetar el idioma del fichero tocado. Docs en español.
+- Cambios pequeños y revisables; el usuario va a revisar y reformular el proyecto: **proponer antes de refactorizar en grande**.
+- Al corregir un problema de `docs/KNOWN_ISSUES.md`, marcarlo como resuelto ahí con el commit/PR.
+- Nada de secretos en el código (hoy `app.secret_key` está hardcodeado: KI-10).
+
+## Skills del proyecto (`.claude/skills/`)
+
+- `leer-notebook` — leer notebooks sin outputs ni base64.
+- `consultar-memoria` — buscar en la memoria PDF por capítulo/página.
+- `pipeline-audio` — contrato de preprocesado train↔inferencia y cómo cambiarlo sin romper el modelo.
+- `revisar-codigo` — flujo para auditar/corregir un módulo usando el catálogo de issues.
+- `ejecutar-app` — arrancar y probar la app Flask.

@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Generados por la app en tiempo de ejecución
+aplicación_TFG_AlbaBird/static/uploads/
+aplicación_TFG_AlbaBird/static/results/
+
+# Datos generados por el preprocesado (muy pesados)
+train/
+validation/
+test/
+Reconocimiento.txt
+
+# Entorno y secretos
+.env
+.claude/settings.local.json
+
+# Copias locales
+*.zip
