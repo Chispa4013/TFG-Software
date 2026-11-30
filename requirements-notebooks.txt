@@ -2,6 +2,7 @@
 -r requirements.txt
 
 requests==2.31.0
+pydub==0.25.1
 pandas==1.5.2
 scikit-learn      # no figura en la memoria
 jupyter           # no figura en la memoria

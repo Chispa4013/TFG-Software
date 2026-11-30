@@ -21,8 +21,7 @@ en mel-espectrogramas y se clasifica con una red Xception (transfer learning). I
 git lfs pull
 python3.10 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt   # versiones del Anexo I.2 de la memoria (notebooks: requirements-notebooks.txt)
-cd aplicación_TFG_AlbaBird
-python app.py                     # http://127.0.0.1:5001
+SECRET_KEY=cambia-esto python aplicación_TFG_AlbaBird/app.py   # http://127.0.0.1:5001 (FLASK_DEBUG=1 para depurar)
 ```
 
 Requiere ffmpeg en el PATH para leer MP3.

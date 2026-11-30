@@ -9,11 +9,4 @@ flask==3.0.3
 numpy==1.24.1
 matplotlib==3.7.0
 soundfile==0.12.1
-pydub==0.25.1
 pillow          # no figura en la memoria
-
-# app.py todavía importa estos paquetes sin usarlos (KI-14, issue #3); no figuran en la memoria.
-# Se eliminarán de aquí cuando se limpien los imports.
-opencv-python==4.10.0.84
-seaborn
-ipython<9

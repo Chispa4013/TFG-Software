@@ -15,13 +15,16 @@ description: Arranca y prueba la aplicación web Flask AlbaBird (aplicación_TFG
 ## Arranque
 
 ```bash
-cd "aplicación_TFG_AlbaBird"      # obligatorio: rutas relativas a static/
-python app.py                     # http://127.0.0.1:5001 , debug=True
+.venv/Scripts/python.exe aplicación_TFG_AlbaBird/app.py   # http://127.0.0.1:5001 (Linux/macOS: .venv/bin/python)
 ```
 
-- **No** usar `flask run` ni gunicorn: `model` solo se crea dentro de `if __name__ == "__main__"` (KI-06).
-- La carga del modelo tarda (Xception + 452 MB). Lanzar en segundo plano (`run_in_background`) y esperar a ver `Running on`.
-- La ruta del modelo usa `\\` (KI-08): en Linux/WSL falla.
+Ya no hace falta lanzarlo desde su carpeta: las rutas son absolutas (`BASE_DIR`). El modelo se carga al arrancar.
+Variables de entorno: `SECRET_KEY` (obligatoria en producción; sin ella se genera una aleatoria por proceso),
+`FLASK_DEBUG=1` (recarga automática; el modelo se carga en la primera petición), `HOST` (def. 127.0.0.1), `PORT` (def. 5001),
+`MODEL_PATH` (ruta alternativa a los pesos).
+
+También funciona como aplicación WSGI (`flask --app app run`, gunicorn `app:app`): el modelo se carga a demanda con `obtener_modelo()`.
+La carga tarda unos segundos (Xception + 452 MB): lanzar en segundo plano (`run_in_background`).
 
 ## Prueba de humo
 

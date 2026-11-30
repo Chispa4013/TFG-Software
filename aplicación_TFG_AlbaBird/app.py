@@ -1,44 +1,30 @@
+import logging
 import os
-import pathlib
-import requests
-import math
-import io
-
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
-import IPython
-import numpy as np
-import seaborn as sns
-from pydub import AudioSegment, effects
-
-import noisereduce as nr
-import librosa
-import soundfile as sf
-
-from PIL import Image
-import cv2
-
-import uuid
+import secrets
+import threading
+from pathlib import Path
 
 import tensorflow as tf
-#import tensorflow_hub as hub
-
-
 from flask import Flask, request, render_template, redirect, url_for, session
 
 from preprocesado import audio_a_imagenes
 from agregacion import agregar, es_fiable
 
+BASE_DIR = Path(__file__).resolve().parent
+RUTA_MODELO = Path(os.environ.get(
+    'MODEL_PATH',
+    BASE_DIR / 'static' / 'models' / 'Modelo_xception_50_aumento_datos_division_class_weights_72%.weights.h5'))
+
 app = Flask(__name__)
-app.config['UPLOAD_FOLDER'] = 'static/uploads/'
-app.config['RESULT_FOLDER'] = 'static/results/'
+app.config['UPLOAD_FOLDER'] = BASE_DIR / 'static' / 'uploads'
+app.config['UPLOAD_FOLDER'].mkdir(parents=True, exist_ok=True)
 
-if not os.path.exists(app.config['UPLOAD_FOLDER']):
-    os.makedirs(app.config['UPLOAD_FOLDER'])
-
-if not os.path.exists(app.config['RESULT_FOLDER']):
-    os.makedirs(app.config['RESULT_FOLDER'])
+# Las sesiones se firman con SECRET_KEY. Sin ella se usa una clave aleatoria por proceso: válido en local,
+# pero con varios workers (gunicorn) las sesiones no se compartirían, así que en producción hay que definirla.
+app.secret_key = os.environ.get('SECRET_KEY')
+if not app.secret_key:
+    app.secret_key = secrets.token_hex(32)
+    logging.getLogger(__name__).warning('SECRET_KEY no definida: se usa una clave aleatoria de este proceso.')
 
 
 lista_pajaros = [
@@ -105,65 +91,43 @@ for i in range(0, len(lista_pajaros)):
     diccionario_especies[i] = lista_pajaros[i]
     diccionario_imagenes[i] = "static/imagenes_especies/"+ str(i+1) +".jpg"
 
-# Configura la clave secreta para usar sesiones
-app.secret_key = 'supersecretkey'  # Cambia esto a algo más seguro en producción
-
-
-
+_modelo = None
+_bloqueo = threading.Lock()
 
 
 def cargar_modelo():
-    image_size = (255, 255)  # Size to resize images to after they are read from disk
-    input_shape = (*image_size, 3)  # Arbitrary
-    include_top = False  # Whether to include the layers at the top of the network
+    """Construye la arquitectura del entrenamiento y carga los pesos entrenados.
 
+    weights=None: los pesos de ImageNet se sobrescriben con los del fichero, no hace falta descargarlos.
+    """
+    input_shape = (255, 255, 3)
 
-    model =  tf.keras.applications.xception.Xception(include_top=include_top, input_shape=input_shape)
-    model.trainable = True
-
-    for layer in model.layers[:110]: #400
-        layer.trainable = False
+    base = tf.keras.applications.xception.Xception(include_top=False, input_shape=input_shape, weights=None)
 
     inputs = tf.keras.Input(shape=input_shape)
-
-    #resize = tf.keras.Sequential([
-    #  tf.keras.layers.Resizing(256, 256),
-    #])
-
-    #x = resize(inputs)
-
     x = tf.keras.applications.xception.preprocess_input(inputs)
-
-    #x = tf.keras.layers.BatchNormalization()(x)
-
-    x = model(x)
-
+    x = base(x)
     x = tf.keras.layers.Dropout(0.5)(x)
-
     x = tf.keras.layers.Flatten()(x)
-
     x = tf.keras.layers.Dense(128, activation="relu")(x)
-
     x = tf.keras.layers.Dropout(0.5)(x)
-
     x = tf.keras.layers.Dense(256, activation="relu")(x)
-
     x = tf.keras.layers.Dropout(0.5)(x)
+    outputs = tf.keras.layers.Dense(50, activation="softmax")(x)
 
-    units = 50
-    outputs = tf.keras.layers.Dense(units, activation="softmax")(x)
+    modelo = tf.keras.Model(inputs, outputs)
+    modelo.load_weights(RUTA_MODELO)
+    return modelo
 
-    model = tf.keras.Model(inputs, outputs)
 
-    lr = 0.001
-    optimizer = tf.keras.optimizers.Adam(lr)  # Optimizer instance
-    metrics = ["accuracy"]  # List of metrics to be evaluated by the model during training and testing
-    loss = "sparse_categorical_crossentropy"  # Loss function
+def obtener_modelo():
+    """Modelo compartido, cargado una sola vez y a demanda (seguro con varios hilos)."""
+    global _modelo
+    with _bloqueo:
+        if _modelo is None:
+            _modelo = cargar_modelo()
+    return _modelo
 
-    model.compile(optimizer, loss, metrics)
-
-    model.load_weights('static\\models\\Modelo_xception_50_aumento_datos_division_class_weights_72%.weights.h5')
-    return model
 
 @app.route('/')
 def index():
@@ -214,7 +178,7 @@ def inferencia():
         session['aviso'] = 'No se ha detectado ningún canto en el audio. Prueba con una grabación más larga o con menos silencio.'
         return
 
-    resultado = agregar(model.predict(imagenes, batch_size=16, verbose=0))
+    resultado = agregar(obtener_modelo().predict(imagenes, batch_size=16, verbose=0))
 
     session['conclusion'] = [
         f"{prob * 100:.2f}% Nombre común: {diccionario_especies[clase][0]} Nombre científico: {diccionario_especies[clase][1]}"
@@ -224,6 +188,7 @@ def inferencia():
     session['aviso'] = '' if es_fiable(resultado) else 'Resultado poco fiable: el modelo no está seguro de ninguna especie.'
 
 if __name__ == "__main__":
-    model = cargar_modelo()
-    app.run(debug=True, port=5001)
-
+    debug = os.environ.get('FLASK_DEBUG') == '1'
+    if not debug:
+        obtener_modelo()  # con el reloader de debug se cargaría dos veces: allí se carga en la primera petición
+    app.run(host=os.environ.get('HOST', '127.0.0.1'), port=int(os.environ.get('PORT', '5001')), debug=debug)
