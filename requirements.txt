@@ -10,3 +10,4 @@ numpy==1.24.1
 matplotlib==3.7.0
 soundfile==0.12.1
 pillow          # no figura en la memoria
+setuptools<81   # librosa 0.10.1 usa pkg_resources, que setuptools 81 o posterior ya no incluye (rompe instalaciones limpias)
