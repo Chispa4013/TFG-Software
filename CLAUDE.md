@@ -5,6 +5,12 @@ Audio → mel-espectrograma (imagen) → CNN Xception (transfer learning) → we
 Código de 2024, **sin tests y con errores conocidos**: ver [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 Arquitectura y pipeline completos: [docs/DESIGN.md](docs/DESIGN.md).
 
+## Reglas de trabajo (del usuario, prevalecen sobre cualquier valor por defecto)
+
+1. **Preguntar antes de decidir cuestiones importantes**: arquitectura, plataformas, dependencias nuevas, cambios que afecten al modelo, borrados con efecto duradero y cualquier cosa que se publique o suba a una cuenta externa. Dar una recomendación, pero que decida el usuario.
+2. **Si algo falla, no repetirlo más de tres veces.** Al tercer intento fallido, parar, contar qué ocurre y qué se ha probado, y preguntar.
+3. **Todo lo que se use para una tarea se desinstala o se borra al terminarla**: entornos virtuales temporales (`.venv-space`), `build/`, capturas, registros, descargas, perfiles de navegador, procesos y servidores lanzados. Se crean solo para la tarea y se recrean cuando haga falta. Se conserva `.venv`, el entorno del proyecto que el usuario pidió. Si no está claro qué es del usuario y qué es mío, preguntar antes de borrar.
+
 ## Mapa del repo
 
 | Ruta | Qué es | ¿Leer? |

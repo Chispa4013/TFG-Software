@@ -29,7 +29,7 @@ Desde la raíz del repo, con `git lfs pull` hecho y la sesión guardada con `hug
 .venv-space/Scripts/python.exe deploy/hf-space/publicar.py                    # crea el Space chispa4013/albabird y sube todo
 ```
 
-`--repo usuario/nombre` cambia el Space. El entorno `.venv-space` se crea con `python -m venv .venv-space` y `pip install gradio spaces -r requirements.txt`. Sube 452 MB de pesos; el primer arranque en Hugging Face instala TensorFlow y puede tardar varios minutos.
+`--repo usuario/nombre` cambia el Space. El entorno `.venv-space` es temporal: se crea para publicar o probar el Space (`python -m venv .venv-space` y `pip install gradio spaces websockets -r requirements.txt`) y se borra al terminar. Sube 452 MB de pesos; el primer arranque en Hugging Face instala TensorFlow y puede tardar varios minutos.
 
 Para probar un Space en marcha (local o publicado): `deploy/hf-space/probar_local.py ruta/audio.mp3 [url]` por la API, y `deploy/hf-space/probar_navegador.py` con un navegador real (necesita `pip install websockets`). Para la web Flask no hay nada que desplegar aparte de lo anterior.
 
