@@ -19,7 +19,7 @@ Fase 1 (despliegue, estética y modelo en la app) · Fase 2 (resto).
 | #4 Subida segura y limpieza | KI-07, 12 | 1 (en curso) |
 | #5 Renovar la interfaz | KI-11, 13, 16 | 1 (hecho) |
 | #6 Corregir nombres comunes | KI-15 | 1 |
-| #7 Desplegar en un servidor público | — | 1 |
+| #7 Desplegar en un servidor público | KI-41 | 1 (preparado, sin publicar) |
 | #8 Medir la precisión real | KI-04 | 2 |
 | #9 Reproducibilidad del entrenamiento | KI-30, 31, 32, 35, 36 | 2 |
 | #10 Revisar el análisis de modelos | KI-17, 33, 34, 37 | 2 |
@@ -198,3 +198,8 @@ Estado: abierto.
 ### KI-40 · Baja
 Sin README, sin `.gitignore` (creado en esta preparación), `requirements.txt` inferido sin verificar, `TFG-Software.zip` sin trackear en la raíz. `image_size = (255, 255)` probablemente pretendía 256 (inofensivo).
 Estado: parcialmente resuelto (`.gitignore`, `requirements.txt` inferido).
+
+### KI-41 · Media · `requirements.txt`
+En una instalación limpia, `librosa 0.10.1` (la de la memoria) falla al importar con `No module named 'pkg_resources'` si `setuptools` es 81 o posterior. Detectado al simular un Space de Hugging Face.
+Propuesta: `setuptools<81` en los requisitos.
+Estado: corregido (#3, #7).

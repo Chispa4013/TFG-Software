@@ -19,6 +19,7 @@ Arquitectura y pipeline completos: [docs/DESIGN.md](docs/DESIGN.md).
 | `aplicación_TFG_AlbaBird/static/models/*.weights.h5` | Pesos Xception (452 MB, Git LFS) | **Nunca** |
 | `aplicación_TFG_AlbaBird/static/datos/*.txt`, `imagenes_especies/*.txt` | Créditos/licencias (500 KB) | No; usar `grep`/`head` |
 | `aplicación_TFG_AlbaBird/static/imagenes_especies/N.jpg` | Foto de la especie con índice N-1 | No |
+| `deploy/hf-space/`, `tools/preparar_space.py` | Space de Hugging Face (Gradio + ZeroGPU): app, estilo y publicación. Guía en `docs/DESPLIEGUE.md`. `build/` y `.venv-space/` no se versionan | Solo si se toca el despliegue |
 | `Trabajo_TFG_Javier_Senabre.pdf` | Memoria del TFG (~70 págs) | Usar skill `consultar-memoria` |
 | `TFG-Software.zip` | Copia comprimida, sin trackear | **Nunca** |
 
@@ -34,7 +35,7 @@ Arquitectura y pipeline completos: [docs/DESIGN.md](docs/DESIGN.md).
 - Windows 10 + Git Bash/PowerShell. Python 3.10 local; notebooks: 3.11 (preproceso local) y 3.10 (Kaggle).
 - Keras 3 / TensorFlow ≥ 2.16 (el sufijo `.weights.h5` lo exige). ffmpeg en PATH (pydub/librosa para mp3).
 - Entorno: `.venv` (Python 3.10, no se versiona) con las versiones de la memoria, Anexo I.2: [requirements.txt](requirements.txt) (app y tests) y [requirements-notebooks.txt](requirements-notebooks.txt). Usar siempre `.venv\Scripts\python.exe` (Windows) o `.venv/bin/python`.
-- Despliegue: el análisis corre en hilos y los trabajos viven en memoria de un proceso, así que con gunicorn usar **un único worker con hilos** (`--workers 1 --threads 4`).
+- Despliegue: **Hugging Face Spaces con Gradio + ZeroGPU** (Docker y CPU Basic son de pago en esta cuenta; ver `docs/DESPLIEGUE.md`). Publicar solo cuando el usuario lo pida: sube 452 MB a una cuenta externa. En la web Flask el análisis corre en hilos y los trabajos viven en memoria de un proceso, así que con gunicorn usar **un único worker con hilos** (`--workers 1 --threads 4`).
 - Ejecutar la app: skill `ejecutar-app` (variables `SECRET_KEY`, `FLASK_DEBUG`, `PORT`, `MODEL_PATH`). Las rutas ya son absolutas.
 
 ## Invariantes que NO se pueden romper

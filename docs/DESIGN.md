@@ -133,7 +133,7 @@ Orden alfabético por nombre científico (lo impone `image_dataset_from_director
 
 ## 6. Aplicación web (as-is)
 
-> **Estado (#5):** el diagrama siguiente es el original. Ahora `/upload` valida y lanza un trabajo en segundo plano (hilo, de uno en uno), `/loading` consulta `/estado` y `/result` muestra el top 3 con foto y crédito; la interfaz es `base.html` + CSS/JS propios sobre un fondo ilustrado de parque de ciudad (de día; al atardecer con el tema oscuro), generado por `tools/generar_parque.py`.
+> **Estado (#5):** el diagrama siguiente es el original. Ahora `/upload` valida y lanza un trabajo en segundo plano (hilo, de uno en uno), `/loading` consulta `/estado` y `/result` muestra el top 3 con foto y crédito; la interfaz es `base.html` + CSS/JS propios sobre un fondo ilustrado de parque de ciudad (de día; al atardecer con el tema oscuro), generado por `tools/generar_parque.py`. El despliegue previsto es un Space de Hugging Face (Gradio + ZeroGPU): ver `docs/DESPLIEGUE.md`.
 
 ```mermaid
 sequenceDiagram
