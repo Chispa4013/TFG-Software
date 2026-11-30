@@ -47,6 +47,13 @@ Arquitectura y pipeline completos: [docs/DESIGN.md](docs/DESIGN.md).
 - `dev`: rama de trabajo (preparación para IA, correcciones, reformulación). Trabajar aquí o en ramas que salgan de aquí.
 - `main`: de momento igual que `original`; no tocar sin que el usuario lo pida.
 
+## Issues y commits
+
+- **Todo commit referencia un issue** de GitHub: `tipo(área): descripción (#N)` y, si lo termina, `Closes #N` en el cuerpo. Si no existe issue para el cambio, crearlo antes (`gh issue create -R Chispa4013/TFG-Software`).
+- Un commit = un issue. Cambios que mezclan issues se dividen en commits distintos.
+- El backlog vive en GitHub (milestones **Fase 1** y **Fase 2**). `docs/KNOWN_ISSUES.md` es el catálogo técnico y su tabla "Issues de GitHub" enlaza cada KI con su issue.
+- **Fase 1 (ahora):** #1 preprocesado, #2 inferencia robusta, #3 app en producción, #4 subida segura, #5 interfaz, #6 nombres, #7 despliegue. **Fase 2:** #8–#13. No empezar Fase 2 sin que el usuario lo pida.
+
 ## Commits
 
 - **Sin atribución de IA en commits ni PRs** (nada de `Co-Authored-By: Claude…` ni "Generated with Claude Code").

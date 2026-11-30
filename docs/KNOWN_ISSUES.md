@@ -7,6 +7,26 @@ Severidad: **Alta** = resultado incorrecto, fallo de ejecución o riesgo de segu
 
 Formato para nuevas entradas: `KI-NN · Severidad · ubicación` + Efecto + Propuesta + Estado.
 
+## Issues de GitHub
+
+Fase 1 (despliegue, estética y modelo en la app) · Fase 2 (resto).
+
+| Issue | Cubre | Fase |
+|---|---|---|
+| #1 Igualar el preprocesado de inferencia | KI-01, 02, 03 | 1 |
+| #2 Inferencia robusta | KI-05, 09 | 1 |
+| #3 App ejecutable en producción | KI-06, 08, 10, 14 | 1 |
+| #4 Subida segura y limpieza | KI-07, 12 | 1 |
+| #5 Renovar la interfaz | KI-11, 13, 16 | 1 |
+| #6 Corregir nombres comunes | KI-15 | 1 |
+| #7 Desplegar en un servidor público | — | 1 |
+| #8 Medir la precisión real | KI-04 | 2 |
+| #9 Reproducibilidad del entrenamiento | KI-30, 31, 32, 35, 36 | 2 |
+| #10 Revisar el análisis de modelos | KI-17, 33, 34, 37 | 2 |
+| #11 Regenerar el dataset | KI-20, 21, 22, 23, 24 | 2 |
+| #12 Limpiar el preprocesado de notebooks | KI-25, 26 | 2 |
+| #13 Estructura, tests y CI | KI-40 | 2 |
+
 ---
 
 ## A. Paridad entrenamiento ↔ inferencia
