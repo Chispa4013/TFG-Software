@@ -13,7 +13,7 @@ Fase 1 (despliegue, estética y modelo en la app) · Fase 2 (resto).
 
 | Issue | Cubre | Fase |
 |---|---|---|
-| #1 Igualar el preprocesado de inferencia | KI-01, 02, 03 | 1 |
+| #1 Igualar el preprocesado de inferencia | KI-01, 02, 03 | 1 (en curso) |
 | #2 Inferencia robusta | KI-05, 09 | 1 |
 | #3 App ejecutable en producción | KI-06, 08, 10, 14 | 1 |
 | #4 Subida segura y limpieza | KI-07, 12 | 1 |
@@ -35,16 +35,16 @@ Fase 1 (despliegue, estética y modelo en la app) · Fase 2 (resto).
 **Sample rate distinto.** En entrenamiento, `reduce_noise` y `get_mel_spectogram` cargan con `librosa.load()` sin `sr`, que re-muestrea a **22 050 Hz**: el mel se calculó a 22.05 kHz (banda 0–11 kHz). La app calcula ruido, troceado y mel a **16 000 Hz** (banda 0–8 kHz, y `frame_length=8192` dura 0.51 s en vez de 0.37 s).
 Efecto: las imágenes de inferencia tienen otra escala de frecuencias/tiempo → precisión real en la app probablemente inferior al 73 % reportado.
 Propuesta: módulo de preprocesado único compartido; replicar exactamente la cadena 16k→22.05k o re-entrenar con una cadena limpia.
-Estado: abierto.
+Estado: corregido en `preprocesado.py` (#1), pendiente de validar con audio real y el modelo.
 
 ### KI-02 · Media · `app.py` `reduce_sampling_rate`
 Falta el centrado `y - mean(y)` que sí se hace en entrenamiento, y se carga a 22.05 kHz en lugar de `sr=None` antes de normalizar.
-Estado: abierto.
+Estado: corregido en `preprocesado.py` (#1), pendiente de validar con audio real y el modelo.
 
 ### KI-03 · Media · `app.py` `get_mel_spectogram` / `inferencia`
 Redimensionado distinto: `load_img(target_size=…)` usa interpolación **nearest**; `image_dataset_from_directory` usa **bilinear**. Además la imagen se comprime en JPG dos veces (buffer → PIL → disco).
 Propuesta: `load_img(..., interpolation="bilinear")` o generar el tensor directamente.
-Estado: abierto.
+Estado: corregido en `preprocesado.py` (#1), pendiente de validar con audio real y el modelo.
 
 ### KI-04 · Alta (metodológica) · `tfg-trabajo.ipynb` celdas 2–3
 Train usa espectrogramas **troceados** (`..._split`, 50 941 imgs) pero validación y test usan el espectrograma del **audio completo** (508 imgs cada uno). La app trocea y vota. Las métricas publicadas no miden lo que hace la app.

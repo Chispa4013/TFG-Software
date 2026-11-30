@@ -21,14 +21,16 @@ Pre-procesamiento.ipynb, celda 1, `create_spect_reduce_noise` → `get_mel_spect
 
 Ojo: val/test se evaluaron con el espectrograma del **audio completo** (carpeta sin `_split`), no con fragmentos.
 
-## Cómo lo hace hoy app.py (difiere)
+## Implementación actual (issue #1)
 
-`librosa.load()` 22050 → normalize (sin centrar) → resample 16000 → noisereduce **a 16 kHz** → split y mel **a 16 kHz** → JPG en memoria → re-guardado JPG → `load_img(target_size=(255,255))` (**nearest**) → argmax por fragmento → voto mayoritario.
+`aplicación_TFG_AlbaBird/preprocesado.py` reproduce la cadena anterior (incluido el ida y vuelta por WAV de 16 bits y el resize bilinear sin antialias de TF). `app.py` lo usa vía `audio_a_imagenes(ruta)`. Antes de #1 la app hacía otra cosa (todo a 16 kHz, sin centrar, resize nearest, doble JPG: KI-01..03).
+
+Verificación: `python -m unittest discover -s tests -v` ejecuta las funciones **originales del notebook** como referencia y exige imágenes idénticas (±1/255). Limitación conocida: usa audio sintético y el resize se ha implementado según la semántica de `tf.image.resize`, sin compararlo con TensorFlow (no instalado aquí).
 
 ## Reglas al modificar
 
-1. Extraer el preprocesado a **un único módulo** compartido (p. ej. `albabird/audio.py`) usado por notebook y app. Nunca duplicar.
-2. Si se cambia el preprocesado de inferencia para igualarlo al de entrenamiento: validar con un audio del conjunto de test y comparar la imagen generada con la del dataset (diferencia de píxeles / misma predicción).
+1. Un **único módulo** de preprocesado compartido (hoy `preprocesado.py`; en la refactorización #15 pasará al paquete). Nunca duplicar.
+2. Si se cambia el preprocesado: ejecutar los tests y, además, validar con un audio real del conjunto de test (misma predicción que con el dataset).
 3. Si se cambia el preprocesado "de verdad" (mejorarlo): **hay que re-entrenar**. Documentar la versión del preprocesado junto a los pesos.
 4. El orden de clases es alfabético por nombre científico. No reordenar `lista_pajaros` ni las fotos `N.jpg` (N = índice + 1).
 5. Generar la imagen sin pasar por matplotlib (array → resize) es más rápido, pero cambia la entrada → solo junto con re-entrenamiento.

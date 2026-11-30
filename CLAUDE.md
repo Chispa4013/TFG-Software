@@ -11,7 +11,9 @@ Arquitectura y pipeline completos: [docs/DESIGN.md](docs/DESIGN.md).
 |---|---|---|
 | `Pre-procesamiento.ipynb` | Descarga Xeno-canto + preprocesado + aumento → datasets de imágenes | Usar skill `leer-notebook` |
 | `tfg-trabajo.ipynb` | Entrenamiento/evaluación (Kaggle): VGG19, Xception, CNN propia, ensemble | Usar skill `leer-notebook` (560 KB, casi todo outputs) |
-| `aplicación_TFG_AlbaBird/app.py` | App Flask: subida → inferencia → resultado | Sí, ~280 líneas |
+| `aplicación_TFG_AlbaBird/app.py` | App Flask: subida → inferencia → resultado | Sí, ~220 líneas |
+| `aplicación_TFG_AlbaBird/preprocesado.py` | Cadena audio → imagen idéntica a la del entrenamiento | Sí |
+| `tests/` | Paridad del preprocesado con el notebook (solo `unittest`) | Al tocar el preprocesado |
 | `aplicación_TFG_AlbaBird/templates/*.html` | Vistas Jinja. Los `*.bak` son copias antiguas: ignorar | Solo si se toca UI |
 | `aplicación_TFG_AlbaBird/static/models/*.weights.h5` | Pesos Xception (452 MB, Git LFS) | **Nunca** |
 | `aplicación_TFG_AlbaBird/static/datos/*.txt`, `imagenes_especies/*.txt` | Créditos/licencias (500 KB) | No; usar `grep`/`head` |
@@ -38,7 +40,7 @@ Arquitectura y pipeline completos: [docs/DESIGN.md](docs/DESIGN.md).
 1. **Orden de clases** = orden alfabético de carpetas por nombre científico (`image_dataset_from_directory`).
    `lista_pajaros` en `app.py` y las fotos `N.jpg` dependen de ese orden. Las 50 clases y su índice están en `docs/DESIGN.md` §5.
 2. La arquitectura en `cargar_modelo()` debe coincidir capa a capa con la del entrenamiento o `load_weights` falla.
-3. El preprocesado de inferencia debe replicar el de entrenamiento (hoy **no** lo hace: KI-01). Cualquier cambio en un lado → cambiar el otro y documentarlo.
+3. El preprocesado de inferencia debe replicar el de entrenamiento: vive en `aplicación_TFG_AlbaBird/preprocesado.py` y lo vigila `tests/test_paridad_preprocesado.py` (`python -m unittest discover -s tests`). Cualquier cambio exige re-entrenar y documentarlo.
 4. No modificar ni re-subir el `.h5` sin que el usuario lo pida.
 
 ## Ramas

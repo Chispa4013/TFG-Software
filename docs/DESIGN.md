@@ -82,6 +82,8 @@ Volumen: train **50 941** imágenes (troceadas + aumento), validación **508**, 
 | Resize a 255×255 | bilinear | nearest | KI-03 |
 | Unidad evaluada | val/test: audio completo | fragmentos + voto | **KI-04** |
 
+> **Estado (#1):** la tabla describe la app *antes* de #1. Desde `aplicación_TFG_AlbaBird/preprocesado.py` las filas de carga a ruido/mel y resize coinciden con el entrenamiento (verificado con tests, ver skill `pipeline-audio`). Sigue abierta la fila «Unidad evaluada» (#8).
+
 ## 4. Modelo
 
 Xception (ImageNet, `include_top=False`, entrada 255×255×3) → `Dropout(0.5)` → `Flatten` → `Dense(128, relu)` → `Dropout(0.5)` → `Dense(256, relu)` → `Dropout(0.5)` → `Dense(50, softmax)`.
