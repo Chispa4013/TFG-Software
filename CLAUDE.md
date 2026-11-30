@@ -15,7 +15,7 @@ Arquitectura y pipeline completos: [docs/DESIGN.md](docs/DESIGN.md).
 | `aplicación_TFG_AlbaBird/preprocesado.py` | Cadena audio → imagen idéntica a la del entrenamiento | Sí |
 | `aplicación_TFG_AlbaBird/agregacion.py` | Predicciones por fragmento → top 3 por media de probabilidades | Sí |
 | `tests/` | Paridad del preprocesado, agregación, especies, app y subidas (`python -m unittest discover -s tests`) y lógica de los scripts del navegador (`node tests/js/prueba_interfaz.js`) | Al tocar el área correspondiente |
-| `aplicación_TFG_AlbaBird/templates/*.html`, `static/css/`, `static/js/`, `static/img/` (fondo: parque de día y de noche, generado con `python tools/generar_parque.py`, no editar a mano los SVG) | Vistas Jinja (`base.html` + 3 páginas), CSS y JS propios. Los `*.bak` son copias antiguas: ignorar | Solo si se toca UI |
+| `aplicación_TFG_AlbaBird/templates/*.html`, `static/css/`, `static/js/`, `static/img/` (fondo: parque de día y de noche, generado con `python tools/generar_parque.py`, no editar a mano los SVG) | Vistas Jinja (`base.html` + 3 páginas), CSS y JS propios. | Solo si se toca UI |
 | `aplicación_TFG_AlbaBird/static/models/*.weights.h5` | Pesos Xception (452 MB, Git LFS) | **Nunca** |
 | `aplicación_TFG_AlbaBird/static/datos/*.txt`, `imagenes_especies/*.txt` | Créditos/licencias (500 KB) | No; usar `grep`/`head` |
 | `aplicación_TFG_AlbaBird/static/imagenes_especies/N.jpg` | Foto de la especie con índice N-1 | No |

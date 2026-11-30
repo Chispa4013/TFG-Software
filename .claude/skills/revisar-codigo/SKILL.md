@@ -32,4 +32,3 @@ El código es antiguo y sin tests. El usuario lo va a reformular: **prioriza ent
 
 - No tocar el `.h5` ni cambiar la arquitectura de `cargar_modelo()` sin re-entrenar.
 - No "limpiar" los outputs de los notebooks sin preguntar (son la evidencia de los resultados).
-- No borrar los `templates/*.bak` sin preguntar.

@@ -17,7 +17,7 @@ Fase 1 (despliegue, estética y modelo en la app) · Fase 2 (resto).
 | #2 Inferencia robusta | KI-05, 09 | 1 (en curso) |
 | #3 App ejecutable en producción | KI-06, 08, 10, 14, 18 | 1 (en curso) |
 | #4 Subida segura y limpieza | KI-07, 12 | 1 (en curso) |
-| #5 Renovar la interfaz | KI-11, 13, 16 | 1 (en curso) |
+| #5 Renovar la interfaz | KI-11, 13, 16 | 1 (hecho) |
 | #6 Corregir nombres comunes | KI-15 | 1 |
 | #7 Desplegar en un servidor público | — | 1 |
 | #8 Medir la precisión real | KI-04 | 2 |
@@ -111,7 +111,7 @@ Estado: corregido (#6): «Alcaudón real», «Totovía», y también «Ruiseñor
 
 ### KI-16 · Baja · `app.py`, `templates/upload.html`
 Lista de clases hardcodeada en vez de guardarse junto al modelo (`class_names.json`). Rutas `static/...` en plantillas sin `url_for`. Plantillas `*.bak` duplicadas.
-Estado: parcial (#5, #6): lista de especies en `static/models/especies.json` y plantillas con `url_for`. Quedan las plantillas `*.bak`, pendientes de confirmación para borrarlas.
+Estado: corregido (#5, #6): lista de especies en `static/models/especies.json`, plantillas con `url_for` y plantillas `*.bak` eliminadas (siguen en la rama `original`).
 
 ### KI-17 · Baja (diseño) · `app.py` `cargar_modelo`
 Para inferencia sobran `trainable`/congelado y `compile`. La cabeza `Flatten` sobre 8×8×2048 crea una `Dense(128)` de ~16.8 M parámetros: `GlobalAveragePooling2D` sería más pequeño y suele generalizar mejor (requiere re-entrenar).
