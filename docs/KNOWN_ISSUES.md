@@ -20,6 +20,7 @@ Fase 1 (despliegue, estética y modelo en la app) · Fase 2 (resto).
 | #5 Renovar la interfaz | KI-11, 13, 16 | 1 (hecho) |
 | #6 Corregir nombres comunes | KI-15 | 1 |
 | #7 Desplegar en un servidor público | KI-41 | 1 (hecho) |
+| #16 Pesos en un repositorio de modelo de Hugging Face | — | 1 (hecho) |
 | #8 Medir la precisión real | KI-04 | 2 |
 | #9 Reproducibilidad del entrenamiento | KI-30, 31, 32, 35, 36 | 2 |
 | #10 Revisar el análisis de modelos | KI-17, 33, 34, 37 | 2 |

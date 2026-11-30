@@ -17,7 +17,7 @@ en mel-espectrogramas y se clasifica con una red Xception (transfer learning). I
 
 ## Demo
 
-Publicada en Hugging Face Spaces (Gradio con ZeroGPU, la única opción gratuita): https://huggingface.co/spaces/chispa4013/albabird. Detalles en [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
+Publicada en Hugging Face Spaces (Gradio con ZeroGPU, la única opción gratuita): https://huggingface.co/spaces/chispa4013/albabird. Los pesos del modelo están en https://huggingface.co/chispa4013/albabird-xception. Detalles en [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
 
 ## Ejecutar la aplicación
 

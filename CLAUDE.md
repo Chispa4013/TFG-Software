@@ -50,7 +50,7 @@ Arquitectura y pipeline completos: [docs/DESIGN.md](docs/DESIGN.md).
    `static/models/especies.json` (orden = índice de salida) y las fotos `N.jpg` (N = índice + 1) dependen de ese orden; lo vigila `tests/test_especies.py`. Las 50 clases y su índice están en `docs/DESIGN.md` §5.
 2. La arquitectura en `cargar_modelo()` debe coincidir capa a capa con la del entrenamiento o `load_weights` falla.
 3. El preprocesado de inferencia debe replicar el de entrenamiento: vive en `aplicación_TFG_AlbaBird/preprocesado.py` y lo vigila `tests/test_paridad_preprocesado.py` (`python -m unittest discover -s tests`). Cualquier cambio exige re-entrenar y documentarlo.
-4. No modificar ni re-subir el `.h5` sin que el usuario lo pida.
+4. No modificar ni re-subir el `.h5` sin que el usuario lo pida. Los pesos viven en dos sitios: Git LFS en GitHub y el repositorio de modelo `chispa4013/albabird-xception` en Hugging Face (nombre `xception_50_especies.weights.h5`); si cambian, hay que actualizar y publicar los dos y comprobar que el SHA-256 coincide.
 
 ## Ramas
 
@@ -69,6 +69,10 @@ Arquitectura y pipeline completos: [docs/DESIGN.md](docs/DESIGN.md).
 
 - **Sin atribución de IA en commits ni PRs** (nada de `Co-Authored-By: Claude…` ni "Generated with Claude Code").
   La asistencia por IA se declara una sola vez en la sección "Asistencia con IA" del README.
+
+## Git: añadir ficheros por nombre
+
+Nunca `git add -A` ni `git add .`: recogen entornos temporales, capturas y cualquier residuo (una vez subió un `.venv-tmp` entero a GitHub). Añadir siempre las rutas concretas y revisar `git diff --cached --stat` antes de confirmar y de subir.
 
 ## Convenciones
 
