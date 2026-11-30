@@ -47,6 +47,11 @@ Arquitectura y pipeline completos: [docs/DESIGN.md](docs/DESIGN.md).
 - `dev`: rama de trabajo (preparación para IA, correcciones, reformulación). Trabajar aquí o en ramas que salgan de aquí.
 - `main`: de momento igual que `original`; no tocar sin que el usuario lo pida.
 
+## Commits
+
+- **Sin atribución de IA en commits ni PRs** (nada de `Co-Authored-By: Claude…` ni "Generated with Claude Code").
+  La asistencia por IA se declara una sola vez en la sección "Asistencia con IA" del README.
+
 ## Convenciones
 
 - Idioma: código y comentarios mezclan español/inglés; respetar el idioma del fichero tocado. Docs en español.
