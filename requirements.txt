@@ -1,19 +1,19 @@
-# Dependencias INFERIDAS de los imports (2026-11-30). Versiones no verificadas: el código es de 2024.
-# Keras 3 (TF >= 2.16) es necesario por el formato .weights.h5. Requiere ffmpeg en PATH para MP3.
+# Entorno de la aplicación y de los tests. Python 3.10 (el de entrenamiento según la memoria).
+# Versiones fijadas según el Anexo I.2 de la memoria del TFG; instalación verificada: ver requirements.lock.txt.
+# TensorFlow 2.16 trae Keras 3, necesario para cargar el formato .weights.h5. ffmpeg en PATH para leer MP3.
 
-# App (aplicación_TFG_AlbaBird/app.py)
-flask>=3.0
-tensorflow>=2.16,<2.18
-numpy<2.0
-librosa>=0.10
-noisereduce>=3.0
-soundfile
-matplotlib
-pillow
+tensorflow==2.16.1
+librosa==0.10.1
+noisereduce==3.0.2
+flask==3.0.3
+numpy==1.24.1
+matplotlib==3.7.0
+soundfile==0.12.1
+pydub==0.25.1
+pillow          # no figura en la memoria
 
-# Solo notebooks (preprocesado / entrenamiento)
-requests
-pydub
-pandas
-scikit-learn
-# Imports presentes en app.py pero sin uso (KI-14): opencv-python, seaborn, ipython, tensorflow-hub
+# app.py todavía importa estos paquetes sin usarlos (KI-14, issue #3); no figuran en la memoria.
+# Se eliminarán de aquí cuando se limpien los imports.
+opencv-python==4.10.0.84
+seaborn
+ipython<9

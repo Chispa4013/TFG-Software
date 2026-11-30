@@ -9,7 +9,8 @@ description: Arranca y prueba la aplicación web Flask AlbaBird (aplicación_TFG
 
 - Pesos LFS descargados: `git lfs pull` (el `.h5` debe pesar ~452 MB, no ~130 bytes de puntero).
   Comprobar: `git lfs ls-files` y tamaño con `ls -la aplicación_TFG_AlbaBird/static/models`.
-- `pip install -r requirements.txt` en un venv (TF ≥ 2.16 / Keras 3). ffmpeg en PATH para mp3.
+- Entorno `.venv` con Python 3.10 y `pip install -r requirements.txt` (TF 2.16.1 / Keras 3, versiones de la memoria). ffmpeg en PATH para mp3.
+  Usar `.venv/Scripts/python.exe app.py` en lugar de `python app.py`.
 
 ## Arranque
 

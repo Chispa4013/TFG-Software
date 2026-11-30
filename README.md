@@ -19,7 +19,8 @@ en mel-espectrogramas y se clasifica con una red Xception (transfer learning). I
 
 ```bash
 git lfs pull
-pip install -r requirements.txt   # dependencias inferidas, ver comentarios del fichero
+python3.10 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt   # versiones del Anexo I.2 de la memoria (notebooks: requirements-notebooks.txt)
 cd aplicación_TFG_AlbaBird
 python app.py                     # http://127.0.0.1:5001
 ```
