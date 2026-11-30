@@ -62,8 +62,9 @@ body, .gradio-container, .gradio-container .main, .gradio-container .wrap { back
 .hero h1 { font-size: clamp(30px, 4.4vw, 48px); line-height: 1.1; letter-spacing: -.02em; font-weight: 800; margin: 0; color: var(--tinta); }
 .hero p { font-size: 18px; margin: 14px 0 0; color: var(--tinta); }
 .gradio-container .primary { min-height: 48px; font-weight: 700; }
-.tarjeta, .panel, .gracias, .pie { background: color-mix(in srgb, var(--superficie) 93%, transparent); border: 1px solid var(--linea);
+.tarjeta, .panel, .gracias, .pie, .resultado { background: color-mix(in srgb, var(--superficie) 93%, transparent); border: 1px solid var(--linea);
   border-radius: 16px; padding: clamp(16px, 3vw, 26px); color: var(--tinta); backdrop-filter: blur(10px); }
+.resultado { margin-bottom: 20px; }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin-bottom: 20px; }
 .cols > .panel { margin: 0; }
 .panel h2 { font-size: clamp(22px, 2.6vw, 28px); margin: 0 0 8px; }
@@ -84,7 +85,6 @@ body, .gradio-container, .gradio-container .main, .gradio-container .wrap { back
 .principal { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px; align-items: center; }
 .principal .foto { aspect-ratio: 4/3; width: 100%; object-fit: cover; border-radius: 12px; }
 .etiqueta { color: var(--acento); font-weight: 800; font-size: 14px; margin-bottom: 6px; }
-.resultado { padding: clamp(16px, 3vw, 26px); }
 .resultado h2 { font-size: clamp(22px, 2.6vw, 28px); margin: 0; color: var(--tinta); }
 .cientifico { font-style: italic; color: var(--suave); font-size: 18px; margin: 6px 0 16px; }
 .medida { display: grid; grid-template-columns: minmax(0, 1fr) 4.2em; gap: 12px; align-items: center; }
@@ -100,6 +100,20 @@ body, .gradio-container, .gradio-container .main, .gradio-container .wrap { back
 .otras .nombre { font-weight: 700; margin: 0 0 6px; color: var(--tinta); } .otras .nombre i { display: block; font-weight: 400; color: var(--suave); font-size: 14px; }
 .nota { color: var(--suave); font-size: 14px; margin: 12px 0 0; }
 .pie { color: var(--suave); font-size: 14px; } .pie p { margin: 0 0 6px; }
+/* En un Space, Gradio aplica sus propios estilos con más prioridad: se refuerzan los que importan */
+.gradio-container .hero h1 { font-size: clamp(30px, 4.4vw, 48px) !important; line-height: 1.1 !important; font-weight: 800 !important;
+  letter-spacing: -.02em !important; margin: 0 !important; color: var(--tinta) !important; }
+.gradio-container .hero p { font-size: 18px !important; margin: 14px 0 0 !important; color: var(--tinta) !important; }
+.gradio-container a.marca { color: var(--tinta) !important; text-decoration: none !important; font-weight: 800 !important; }
+.gradio-container button.tema { background: color-mix(in srgb, var(--superficie) 78%, transparent) !important; color: var(--tinta) !important;
+  border: 1px solid var(--linea) !important; border-radius: 999px !important; padding: 0 16px !important; min-height: 44px !important; font-size: 14px !important; }
+.gradio-container .panel h2 { font-size: clamp(22px, 2.6vw, 28px) !important; font-weight: 750 !important; margin: 0 0 8px !important; color: var(--tinta) !important; }
+.gradio-container .resultado h2 { font-size: clamp(22px, 2.6vw, 28px) !important; font-weight: 750 !important; margin: 0 !important; color: var(--tinta) !important; }
+.gradio-container .resultado h3 { font-size: 18px !important; font-weight: 700 !important; }
+.gradio-container .cientifico { font-style: italic !important; font-size: 18px !important; margin: 6px 0 16px !important; color: var(--suave) !important; }
+.gradio-container .medida strong { font-size: 22px !important; color: var(--tinta) !important; }
+.gradio-container .otras .medida strong { font-size: 17px !important; }
+.gradio-container .pie a, .gradio-container .credito a, .gradio-container .nota a { color: var(--primario) !important; }
 @media (max-width: 820px) { .principal, .cols { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .especies { columns: 1; } .gracias { grid-template-columns: minmax(0, 1fr); } .gracias .logo { height: 92px; }
   .otras li { grid-template-columns: 64px minmax(0, 1fr); gap: 12px; } .otras img { width: 64px; height: 52px; } }
