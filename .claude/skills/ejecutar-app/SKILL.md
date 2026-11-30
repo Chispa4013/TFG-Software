@@ -36,6 +36,7 @@ curl -s -b /tmp/c.txt http://127.0.0.1:5001/result | grep -o "list_conclusion.pu
 Se espera al menos una línea `NN.NN% Nombre común: ... Nombre científico: ...`.
 Audio de prueba: cualquier grabación corta de una de las 50 especies (no hay fixtures en el repo; usar el scratchpad, no commitear audios).
 
-## Efectos secundarios
+## Subidas y límites
 
-Cada petición deja ficheros en `static/uploads/` y `static/results/` que nunca se borran (KI-12). Limpiarlos tras probar.
+Las subidas se guardan en `aplicación_TFG_AlbaBird/uploads/` con nombre `<uuid>.<ext>` y se borran al procesarlas (o tras 1 h si nadie abre el resultado). Formatos: wav, mp3, flac, ogg, m4a. Límites por entorno: `MAX_UPLOAD_MB` (30) y `MAX_DURACION_S` (180).
+Recargar `/result` no recalcula: el resultado queda en la sesión.

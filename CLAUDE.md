@@ -14,7 +14,7 @@ Arquitectura y pipeline completos: [docs/DESIGN.md](docs/DESIGN.md).
 | `aplicación_TFG_AlbaBird/app.py` | App Flask: subida → inferencia → resultado | Sí, ~220 líneas |
 | `aplicación_TFG_AlbaBird/preprocesado.py` | Cadena audio → imagen idéntica a la del entrenamiento | Sí |
 | `aplicación_TFG_AlbaBird/agregacion.py` | Predicciones por fragmento → top 3 por media de probabilidades | Sí |
-| `tests/` | Paridad del preprocesado con el notebook y agregación (solo `unittest`) | Al tocar el preprocesado o la agregación |
+| `tests/` | Paridad del preprocesado, agregación, app y subidas (solo `unittest`; `python -m unittest discover -s tests`) | Al tocar el área correspondiente |
 | `aplicación_TFG_AlbaBird/templates/*.html` | Vistas Jinja. Los `*.bak` son copias antiguas: ignorar | Solo si se toca UI |
 | `aplicación_TFG_AlbaBird/static/models/*.weights.h5` | Pesos Xception (452 MB, Git LFS) | **Nunca** |
 | `aplicación_TFG_AlbaBird/static/datos/*.txt`, `imagenes_especies/*.txt` | Créditos/licencias (500 KB) | No; usar `grep`/`head` |

@@ -16,7 +16,7 @@ Fase 1 (despliegue, estética y modelo en la app) · Fase 2 (resto).
 | #1 Igualar el preprocesado de inferencia | KI-01, 02, 03 | 1 (hecho) |
 | #2 Inferencia robusta | KI-05, 09 | 1 (en curso) |
 | #3 App ejecutable en producción | KI-06, 08, 10, 14, 18 | 1 (en curso) |
-| #4 Subida segura y limpieza | KI-07, 12 | 1 |
+| #4 Subida segura y limpieza | KI-07, 12 | 1 (en curso) |
 | #5 Renovar la interfaz | KI-11, 13, 16 | 1 |
 | #6 Corregir nombres comunes | KI-15 | 1 |
 | #7 Desplegar en un servidor público | — | 1 |
@@ -67,7 +67,7 @@ Estado: corregido (#3): `obtener_modelo()` carga el modelo a demanda y una sola 
 ### KI-07 · Alta (seguridad) · `app.py` `upload_file`
 `file.filename` se usa sin sanear (`../` → escritura fuera de `uploads/`). Sin lista de extensiones, sin `MAX_CONTENT_LENGTH`. Dos usuarios con el mismo nombre de fichero se pisan.
 Propuesta: `werkzeug.utils.secure_filename` + nombre UUID + validar tipo + límite de tamaño.
-Estado: abierto.
+Estado: corregido (#4): el nombre del cliente solo aporta la extensión (lista de formatos); se guarda como `<uuid>.<ext>`; límite de 30 MB (`MAX_UPLOAD_MB`) y 180 s (`MAX_DURACION_S`); errores claros en la portada.
 
 ### KI-08 · Media · `app.py` `cargar_modelo`, config
 Ruta del modelo con `\\` (solo Windows) y todas las rutas relativas al directorio de trabajo.
@@ -92,7 +92,7 @@ Estado: abierto.
 
 ### KI-12 · Baja · `app.py`
 `static/uploads/` y `static/results/` crecen sin límite. La sesión (cookie firmada, ~4 KB) guarda listas que pueden crecer.
-Estado: abierto.
+Estado: corregido (#4): las subidas van a `uploads/` (fuera de `static/`, que es público), se borran tras procesarse o al cabo de 1 h, y la sesión solo guarda el nombre generado y el resultado (3 entradas como máximo). `static/results/` ya no se usa.
 
 ### KI-13 · Media *(verificar)* · `templates/result.html`
 Swiper se carga sin versión desde unpkg (`unpkg.com/swiper/...` = última). Desde Swiper 7 la clase `.swiper-container` pasó a `.swiper`; el CSS actual probablemente no aplica. Fijar versión (p. ej. `swiper@11.x.y`) y adaptar la clase. Tailwind 2 por CDN solo se usa para dos clases.
