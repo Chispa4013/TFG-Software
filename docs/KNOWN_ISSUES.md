@@ -15,11 +15,11 @@ Fase 1 (despliegue, estética y modelo en la app) · Fase 2 (resto).
 |---|---|---|
 | #1 Igualar el preprocesado de inferencia | KI-01, 02, 03 | 1 (hecho) |
 | #2 Inferencia robusta | KI-05, 09 | 1 (en curso) |
-| #3 App ejecutable en producción | KI-06, 08, 10, 14, 18 | 1 (en curso) |
+| #3 App ejecutable en producción | KI-06, 08, 10, 14, 18 | 1 (hecho) |
 | #4 Subida segura y limpieza | KI-07, 12 | 1 (en curso) |
 | #5 Renovar la interfaz | KI-11, 13, 16 | 1 (hecho) |
 | #6 Corregir nombres comunes | KI-15 | 1 |
-| #7 Desplegar en un servidor público | KI-41 | 1 (preparado, sin publicar) |
+| #7 Desplegar en un servidor público | KI-41 | 1 (hecho) |
 | #8 Medir la precisión real | KI-04 | 2 |
 | #9 Reproducibilidad del entrenamiento | KI-30, 31, 32, 35, 36 | 2 |
 | #10 Revisar el análisis de modelos | KI-17, 33, 34, 37 | 2 |

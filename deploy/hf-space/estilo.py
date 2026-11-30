@@ -110,6 +110,7 @@ body, .gradio-container, .gradio-container .main, .gradio-container .wrap { back
 .gradio-container .panel h2 { font-size: clamp(22px, 2.6vw, 28px) !important; font-weight: 750 !important; margin: 0 0 8px !important; color: var(--tinta) !important; }
 .gradio-container .resultado h2 { font-size: clamp(22px, 2.6vw, 28px) !important; font-weight: 750 !important; margin: 0 !important; color: var(--tinta) !important; }
 .gradio-container .resultado h3 { font-size: 18px !important; font-weight: 700 !important; }
+.gradio-container .etiqueta { color: var(--acento) !important; font-weight: 800 !important; }
 .gradio-container .cientifico { font-style: italic !important; font-size: 18px !important; margin: 6px 0 16px !important; color: var(--suave) !important; }
 .gradio-container .medida strong { font-size: 22px !important; color: var(--tinta) !important; }
 .gradio-container .otras .medida strong { font-size: 17px !important; }

@@ -1,6 +1,6 @@
 # Despliegue en Hugging Face Spaces
 
-Estado: **preparado y probado en local; sin publicar** (issue #7). Esta guía dice qué se hizo, cómo publicarlo, qué está verificado y qué solo se sabrá al publicar.
+Estado: **publicado y funcionando** en https://huggingface.co/spaces/chispa4013/albabird (dirección directa: https://chispa4013-albabird.hf.space), issue #7. Esta guía dice qué se hizo, cómo publicarlo, qué está verificado y qué queda por saber.
 
 ## Por qué Gradio con ZeroGPU
 
@@ -31,24 +31,30 @@ Desde la raíz del repo, con `git lfs pull` hecho y la sesión guardada con `hug
 
 `--repo usuario/nombre` cambia el Space. El entorno `.venv-space` se crea con `python -m venv .venv-space` y `pip install gradio spaces -r requirements.txt`. Sube 452 MB de pesos; el primer arranque en Hugging Face instala TensorFlow y puede tardar varios minutos.
 
-Para probar el Space en marcha (local o publicado): `deploy/hf-space/probar_local.py ruta/audio.mp3 [url]`.
+Para probar un Space en marcha (local o publicado): `deploy/hf-space/probar_local.py ruta/audio.mp3 [url]` por la API, y `deploy/hf-space/probar_navegador.py` con un navegador real (necesita `pip install websockets`). Para la web Flask no hay nada que desplegar aparte de lo anterior.
 
-## Verificado en local
+## Verificado
 
-Con Gradio 6.32.0, TensorFlow 2.16.1 y las versiones de la memoria en un entorno limpio (`pip check` sin conflictos):
+**En local**, con Gradio 6.32.0, TensorFlow 2.16.1 y las versiones de la memoria en un entorno limpio (`pip check` sin conflictos): resultados idénticos a la web Flask, mensajes de error claros y 5 tests del HTML y el estilo (`tests/test_space.py`, en `.venv-space`).
 
-- Grabaciones reales de mosquitero común por la API del Space: 64 % (5 s), 90 % (88 s), 18 % con aviso de poco fiable (WAV de 61 s). Idéntico a la web Flask.
-- Silencio: mensaje «No se ha detectado ningún canto». Un `.txt`: error claro de formato.
-- Interfaz revisada con capturas en claro y oscuro, escritorio y 500 px de ancho.
-- 5 tests del HTML y el estilo (`tests/test_space.py`, en `.venv-space`): escapado de datos, tres especies con foto y crédito, 50 especies, fondos incrustados y sin recursos de terceros.
+**En el Space publicado** (30-11-2026), con grabaciones reales de mosquitero común y la dirección pública:
 
-## Sin verificar (solo se sabrá al publicar)
+| Audio | Resultado | Tiempo |
+|---|---|---|
+| mp3 de 5 s | Mosquitero común 64 %, carbonero 19 %, ruiseñor 3 % | 13 s la primera vez (arranque), 5 s después |
+| mp3 de 88 s | Mosquitero común 90 % | 25 s |
+| wav de 61 s | Mosquitero común 18 % con aviso de «poco fiable» | 3 s |
 
-- Que ZeroGPU **acepte un Space sin torch** y con una función `@spaces.GPU` que nunca se llama. Tu Space de AVIA usa torch, así que no sirve de precedente para esto.
-- Que la imagen de Hugging Face (Python 3.10) instale las versiones fijadas sin conflictos y que el Space tenga la RAM necesaria.
-- El tiempo de arranque en frío (importar TensorFlow y cargar el modelo, unos 20 s en local) y si el Space se duerme por inactividad.
-- La cuota: los informes hablan de unos 3,5 a 5 minutos de GPU al día para cuentas gratuitas; esta app no debería consumir nada porque no usa la GPU.
+- Construyó sin errores en unos 2 minutos y arrancó en `zero-a10g`. **ZeroGPU aceptó la app sin torch** y con la función `@spaces.GPU` que nunca se llama; la RAM bastó para la grabación de 88 s.
+- Probado con un **navegador real** (`deploy/hf-space/probar_navegador.py`): sube el audio, pulsa el botón y el resultado aparece en su tarjeta, en móvil de 390 px y en escritorio, sin desbordamiento horizontal.
+- Ese navegador destapó dos fallos que las capturas estáticas no mostraban, ya corregidos: el bloque del resultado no tenía tarjeta (Gradio quita la caja a los `gr.HTML` sin relleno) y, en un Space, Gradio aplica sus estilos con más prioridad que los propios (título pequeño, logotipo como enlace azul, etiqueta sin color).
+
+## Por saber
+
+- Si el Space se duerme por inactividad y cuánto tarda en despertar (en el arranque en frío el primer análisis tarda unos 13 s).
+- La cuota de ZeroGPU de las cuentas gratuitas (los informes hablan de 3,5 a 5 minutos de GPU al día): la app no pide GPU, así que no debería gastar.
 - El micrófono no está activado (solo subida de ficheros).
+- Que Hugging Face mantenga ZeroGPU gratuito para cuentas normales: ya cambió una vez con Docker y CPU Basic.
 
 ## Si falla
 

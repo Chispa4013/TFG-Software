@@ -35,7 +35,7 @@ Arquitectura y pipeline completos: [docs/DESIGN.md](docs/DESIGN.md).
 - Windows 10 + Git Bash/PowerShell. Python 3.10 local; notebooks: 3.11 (preproceso local) y 3.10 (Kaggle).
 - Keras 3 / TensorFlow ≥ 2.16 (el sufijo `.weights.h5` lo exige). ffmpeg en PATH (pydub/librosa para mp3).
 - Entorno: `.venv` (Python 3.10, no se versiona) con las versiones de la memoria, Anexo I.2: [requirements.txt](requirements.txt) (app y tests) y [requirements-notebooks.txt](requirements-notebooks.txt). Usar siempre `.venv\Scripts\python.exe` (Windows) o `.venv/bin/python`.
-- Despliegue: **Hugging Face Spaces con Gradio + ZeroGPU** (Docker y CPU Basic son de pago en esta cuenta; ver `docs/DESPLIEGUE.md`). Publicar solo cuando el usuario lo pida: sube 452 MB a una cuenta externa. En la web Flask el análisis corre en hilos y los trabajos viven en memoria de un proceso, así que con gunicorn usar **un único worker con hilos** (`--workers 1 --threads 4`).
+- Despliegue: **Hugging Face Spaces con Gradio + ZeroGPU** (Docker y CPU Basic son de pago en esta cuenta; ver `docs/DESPLIEGUE.md`). **Publicado en https://huggingface.co/spaces/chispa4013/albabird.** Actualizarlo con `python deploy/hf-space/publicar.py` solo cuando el usuario lo pida: sube a una cuenta externa. En la web Flask el análisis corre en hilos y los trabajos viven en memoria de un proceso, así que con gunicorn usar **un único worker con hilos** (`--workers 1 --threads 4`).
 - Ejecutar la app: skill `ejecutar-app` (variables `SECRET_KEY`, `FLASK_DEBUG`, `PORT`, `MODEL_PATH`). Las rutas ya son absolutas.
 
 ## Invariantes que NO se pueden romper

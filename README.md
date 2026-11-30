@@ -15,6 +15,10 @@ en mel-espectrogramas y se clasifica con una red Xception (transfer learning). I
 | `docs/DESIGN.md` | Arquitectura y pipeline |
 | `docs/KNOWN_ISSUES.md` | Problemas conocidos del código original |
 
+## Demo
+
+Publicada en Hugging Face Spaces (Gradio con ZeroGPU, la única opción gratuita): https://huggingface.co/spaces/chispa4013/albabird. Detalles en [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
+
 ## Ejecutar la aplicación
 
 ```bash
