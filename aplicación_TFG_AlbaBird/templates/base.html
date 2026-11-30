@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>{% block titulo %}AlbaBird · Identifica aves por su canto{% endblock %}</title>
+    <meta name="description" content="Sube una grabación y descubre qué ave de la península ibérica está cantando.">
+    <script>try{var t=localStorage.getItem('tema');if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/albabird.css') }}">
+</head>
+<body>
+    <div class="banda">
+        <div class="ancho">
+            <header class="cabecera">
+                <a class="marca" href="{{ url_for('index') }}" aria-label="AlbaBird, ir al inicio">
+                    <svg viewBox="0 0 28 28" aria-hidden="true"><g fill="currentColor"><rect x="2" y="12" width="3" height="8" rx="1.5"/><rect x="7" y="6" width="3" height="16" rx="1.5"/><rect x="12" y="10" width="3" height="12" rx="1.5"/><rect x="17" y="3" width="3" height="20" rx="1.5"/><rect x="22" y="9" width="3" height="10" rx="1.5"/></g></svg>
+                    AlbaBird
+                </a>
+                <button class="tema" id="tema" type="button" aria-label="Cambiar entre tema claro y oscuro">Tema claro / oscuro</button>
+            </header>
+            {% block hero %}{% endblock %}
+        </div>
+    </div>
+
+    <main class="ancho">
+        {% block contenido %}{% endblock %}
+    </main>
+
+    <footer class="pie">
+        <div class="ancho">
+            <p>
+                <a href="{{ url_for('static', filename='imagenes_especies/Reconocimiento_fotos.txt') }}">Créditos de las fotografías</a> ·
+                <a href="{{ url_for('static', filename='datos/Reconocimiento_pruebas_finales.txt') }}">Créditos de las grabaciones usadas para entrenar el modelo</a>
+            </p>
+            <p>Página creada por Javier Senabre Urrea para el Trabajo Fin de Grado.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/tema.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

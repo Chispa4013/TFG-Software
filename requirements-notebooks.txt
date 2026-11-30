@@ -1,0 +1,8 @@
+# Entorno de los notebooks (Pre-procesamiento.ipynb y tfg-trabajo.ipynb). Versiones del Anexo I.2 de la memoria.
+-r requirements.txt
+
+requests==2.31.0
+pydub==0.25.1
+pandas==1.5.2
+scikit-learn      # no figura en la memoria
+jupyter           # no figura en la memoria

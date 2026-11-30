@@ -1,0 +1,13 @@
+# Entorno de la aplicación y de los tests. Python 3.10 (el de entrenamiento según la memoria).
+# Versiones fijadas según el Anexo I.2 de la memoria del TFG; instalación verificada: ver requirements.lock.txt.
+# TensorFlow 2.16 trae Keras 3, necesario para cargar el formato .weights.h5. ffmpeg en PATH para leer MP3.
+
+tensorflow==2.16.1
+librosa==0.10.1
+noisereduce==3.0.2
+flask==3.0.3
+numpy==1.24.1
+matplotlib==3.7.0
+soundfile==0.12.1
+pillow          # no figura en la memoria
+setuptools<81   # librosa 0.10.1 usa pkg_resources, que setuptools 81 o posterior ya no incluye (rompe instalaciones limpias)
