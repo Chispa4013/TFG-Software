@@ -27,6 +27,8 @@ import tensorflow as tf
 
 from flask import Flask, request, render_template, redirect, url_for, session
 
+from preprocesado import audio_a_imagenes
+
 app = Flask(__name__)
 app.config['UPLOAD_FOLDER'] = 'static/uploads/'
 app.config['RESULT_FOLDER'] = 'static/results/'
@@ -204,18 +206,15 @@ def result():
 def inferencia():
     filepath = session.get('filepath', '')
     
-    imagenes_path = process_audio(filepath)
+    imagenes = audio_a_imagenes(filepath)
     pred = []
     rutas_static_img = []
     dict_count = {}
     conclusion = []
     conclusion_par = []
 
-    for image_path in imagenes_path:
-        imagen = tf.keras.preprocessing.image.load_img(image_path, target_size=(255, 255))  # Ajusta el tamaño según las necesidades de tu modelo
-        imagen_array = tf.keras.preprocessing.image.img_to_array(imagen)
-        imagen_array = np.expand_dims(imagen_array, axis=0)
-        pred.append(np.argmax(model.predict(imagen_array)))
+    for imagen_array in imagenes:
+        pred.append(np.argmax(model.predict(np.expand_dims(imagen_array, axis=0))))
     
     for p in pred:
         if not p in dict_count.keys():
@@ -233,66 +232,6 @@ def inferencia():
 
     session['conclusion'] = conclusion
     session['img_paths'] = rutas_static_img
-
-def process_audio(filepath):
-    # Usamos librosa para cargar el archivo de audio y calcular su duración
-    audio, sr = librosa.load(filepath)
-
-    audio, sr = reduce_sampling_rate(audio, sr, 16000)
-
-    audio = reduce_noise(audio, sr)
-
-    imagenes = get_mel_spectogram(audio=audio, sr=sr)
-
-    return imagenes
-
-    
-def reduce_sampling_rate(audio, sr, target_sr):
-
-    y_resampled = librosa.util.normalize(audio)
-
-    # Reducir la tasa de muestreo
-    y_resampled = librosa.resample(y_resampled, orig_sr=sr, target_sr=target_sr)
-
-    # Guardar el archivo de audio con la nueva tasa de muestreo
-    return y_resampled, target_sr
-
-def reduce_noise(audio, sr):
-
-    # Reducir el ruido del audio
-    reduced_noise = nr.reduce_noise(y=audio, sr=sr)
-
-    # Guardar el archivo de audio filtrado
-    return reduced_noise
-
-def get_mel_spectogram(audio, sr):
-    #Empiezo a trocear
-    index_trim = librosa.effects.split(audio, top_db=10, frame_length=8192, hop_length=4096)
-    image_paths = []
-    unique_id = uuid.uuid4()
-    i = 0
-    for index in index_trim:
-        # Calcular el espectrograma mel
-        espectrograma = librosa.feature.melspectrogram(y=audio[index[0]:index[1]], sr=sr)
-
-        # Convertir el espectrograma a decibeles (dB)
-        espectrograma_dB = librosa.power_to_db(espectrograma, ref=np.max)
-
-        # Visualizar el espectrograma mel
-        plt.figure(figsize=(32, 32))
-        img_buffer = io.BytesIO()
-        librosa.display.specshow(espectrograma_dB, sr=sr)
-        plt.savefig(img_buffer, bbox_inches='tight', pad_inches=0, format = 'jpg')
-        img_buffer.seek(0)
-
-        img = Image.open(img_buffer)
-        image_path = os.path.join(app.config['RESULT_FOLDER'], f'image_{unique_id}_{i}.jpg')
-        img.save(image_path)
-        image_paths.append(f'static/results/image_{unique_id}_{i}.jpg')
-        plt.close('all')
-        i+=1
-
-    return image_paths
 
 if __name__ == "__main__":
     model = cargar_modelo()
