@@ -13,9 +13,9 @@ Fase 1 (despliegue, estética y modelo en la app) · Fase 2 (resto).
 
 | Issue | Cubre | Fase |
 |---|---|---|
-| #1 Igualar el preprocesado de inferencia | KI-01, 02, 03 | 1 (en curso) |
+| #1 Igualar el preprocesado de inferencia | KI-01, 02, 03 | 1 (hecho) |
 | #2 Inferencia robusta | KI-05, 09 | 1 (en curso) |
-| #3 App ejecutable en producción | KI-06, 08, 10, 14, 18 | 1 |
+| #3 App ejecutable en producción | KI-06, 08, 10, 14, 18 | 1 (en curso) |
 | #4 Subida segura y limpieza | KI-07, 12 | 1 |
 | #5 Renovar la interfaz | KI-11, 13, 16 | 1 |
 | #6 Corregir nombres comunes | KI-15 | 1 |
@@ -35,16 +35,16 @@ Fase 1 (despliegue, estética y modelo en la app) · Fase 2 (resto).
 **Sample rate distinto.** En entrenamiento, `reduce_noise` y `get_mel_spectogram` cargan con `librosa.load()` sin `sr`, que re-muestrea a **22 050 Hz**: el mel se calculó a 22.05 kHz (banda 0–11 kHz). La app calcula ruido, troceado y mel a **16 000 Hz** (banda 0–8 kHz, y `frame_length=8192` dura 0.51 s en vez de 0.37 s).
 Efecto: las imágenes de inferencia tienen otra escala de frecuencias/tiempo → precisión real en la app probablemente inferior al 73 % reportado.
 Propuesta: módulo de preprocesado único compartido; replicar exactamente la cadena 16k→22.05k o re-entrenar con una cadena limpia.
-Estado: corregido en `preprocesado.py` (#1), pendiente de validar con audio real y el modelo.
+Estado: corregido en `preprocesado.py` (#1) y validado con 8 grabaciones reales de mosquitero común (8/8 como primera opción, 37–99 % de probabilidad). La cadena antigua también acertaba 8/8 en esa muestra, pero con márgenes menores (p. ej. 38 % frente a 31 % del segundo, contra 62 % frente a 11 %).
 
 ### KI-02 · Media · `app.py` `reduce_sampling_rate`
 Falta el centrado `y - mean(y)` que sí se hace en entrenamiento, y se carga a 22.05 kHz en lugar de `sr=None` antes de normalizar.
-Estado: corregido en `preprocesado.py` (#1), pendiente de validar con audio real y el modelo.
+Estado: corregido en `preprocesado.py` (#1) y validado con 8 grabaciones reales de mosquitero común (8/8 como primera opción, 37–99 % de probabilidad). La cadena antigua también acertaba 8/8 en esa muestra, pero con márgenes menores (p. ej. 38 % frente a 31 % del segundo, contra 62 % frente a 11 %).
 
 ### KI-03 · Media · `app.py` `get_mel_spectogram` / `inferencia`
 Redimensionado distinto: `load_img(target_size=…)` usa interpolación **nearest**; `image_dataset_from_directory` usa **bilinear**. Además la imagen se comprime en JPG dos veces (buffer → PIL → disco).
 Propuesta: `load_img(..., interpolation="bilinear")` o generar el tensor directamente.
-Estado: corregido en `preprocesado.py` (#1), pendiente de validar con audio real y el modelo.
+Estado: corregido en `preprocesado.py` (#1) y validado con 8 grabaciones reales de mosquitero común (8/8 como primera opción, 37–99 % de probabilidad). La cadena antigua también acertaba 8/8 en esa muestra, pero con márgenes menores (p. ej. 38 % frente a 31 % del segundo, contra 62 % frente a 11 %).
 
 ### KI-04 · Alta (metodológica) · `tfg-trabajo.ipynb` celdas 2–3
 Train usa espectrogramas **troceados** (`..._split`, 50 941 imgs) pero validación y test usan el espectrograma del **audio completo** (508 imgs cada uno). La app trocea y vota. Las métricas publicadas no miden lo que hace la app.
@@ -62,7 +62,7 @@ Estado: corregido en `agregacion.py` y `app.py` (#2): media de probabilidades, t
 ### KI-06 · Alta · `app.py` final
 `model` solo se crea en `if __name__ == "__main__"`. Con `flask run`, gunicorn o un import → `NameError: model`. Con `debug=True` el reloader carga el modelo dos veces.
 Propuesta: cargar en `create_app()` / a nivel de módulo de forma perezosa.
-Estado: abierto.
+Estado: corregido (#3): `obtener_modelo()` carga el modelo a demanda y una sola vez, también fuera de `__main__`.
 
 ### KI-07 · Alta (seguridad) · `app.py` `upload_file`
 `file.filename` se usa sin sanear (`../` → escritura fuera de `uploads/`). Sin lista de extensiones, sin `MAX_CONTENT_LENGTH`. Dos usuarios con el mismo nombre de fichero se pisan.
@@ -72,7 +72,7 @@ Estado: abierto.
 ### KI-08 · Media · `app.py` `cargar_modelo`, config
 Ruta del modelo con `\\` (solo Windows) y todas las rutas relativas al directorio de trabajo.
 Propuesta: `pathlib.Path(__file__).parent / "static" / "models" / ...`.
-Estado: abierto.
+Estado: corregido (#3): rutas con `pathlib` relativas a `BASE_DIR`; `MODEL_PATH` permite sobrescribir. Probado en Windows, no en Linux.
 
 ### KI-09 · Media (rendimiento) · `app.py` `/result`
 - La inferencia se ejecuta síncrona dentro del `GET /result`; la página `loading.html` solo redirige a los 200 ms (no refleja progreso real). Recargar `/result` re-ejecuta todo.
@@ -83,7 +83,7 @@ Estado: parcial (#2): predicción en un solo batch (~3x más rápida en CPU con 
 ### KI-10 · Alta (si se despliega) · `app.py`
 `app.secret_key = 'supersecretkey'` hardcodeado y `debug=True` (consola de Werkzeug = ejecución remota de código si se expone).
 Propuesta: variables de entorno; `debug` solo en local.
-Estado: abierto.
+Estado: corregido (#3): `SECRET_KEY` y `FLASK_DEBUG` por entorno; `debug` desactivado por defecto.
 
 ### KI-11 · Media · `templates/result.html`
 - Valores Jinja insertados dentro de strings JS (`push('{{ item }}')`): frágil ante comillas. Usar `{{ conclusion|tojson }}`.
@@ -100,7 +100,7 @@ Estado: abierto.
 
 ### KI-14 · Baja · `app.py` imports
 Imports sin uso y pesados: `cv2`, `seaborn`, `IPython`, `pydub`, `requests`, `math`, `pathlib`, `soundfile`. Alargan el arranque y el `requirements`.
-Estado: abierto.
+Estado: corregido (#3): `app.py` solo importa lo que usa; `opencv-python`, `seaborn` e `ipython` salen de requirements.txt y `pydub` pasa a requirements-notebooks.txt.
 
 ### KI-15 · Media · `app.py` `lista_pajaros`
 Nombres comunes incorrectos (el notebook los tiene bien):
@@ -120,7 +120,7 @@ Estado: abierto.
 ### KI-18 · Media · `app.py` `cargar_modelo`
 `Xception(include_top=False, ...)` usa `weights="imagenet"` por defecto: en el primer arranque descarga ~83 MB de internet y esos pesos se sobrescriben enseguida con `load_weights`. En un servidor sin red o con disco efímero retrasa o rompe el arranque.
 Propuesta: `weights=None` (los pesos reales vienen del `.h5`).
-Estado: abierto (#3).
+Estado: corregido (#3): `weights=None`; predicciones idénticas a la versión anterior (dif. máx. 0,0).
 
 ## C. Obtención de datos y preprocesado (`Pre-procesamiento.ipynb`)
 
