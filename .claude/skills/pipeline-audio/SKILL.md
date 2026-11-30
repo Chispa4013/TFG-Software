@@ -32,7 +32,7 @@ Verificación: `python -m unittest discover -s tests -v` ejecuta las funciones *
 1. Un **único módulo** de preprocesado compartido (hoy `preprocesado.py`; en la refactorización #15 pasará al paquete). Nunca duplicar.
 2. Si se cambia el preprocesado: ejecutar los tests y, además, validar con un audio real del conjunto de test (misma predicción que con el dataset).
 3. Si se cambia el preprocesado "de verdad" (mejorarlo): **hay que re-entrenar**. Documentar la versión del preprocesado junto a los pesos.
-4. El orden de clases es alfabético por nombre científico. No reordenar `lista_pajaros` ni las fotos `N.jpg` (N = índice + 1).
+4. El orden de clases es alfabético por nombre científico. No reordenar `static/models/especies.json` ni las fotos `N.jpg` (N = índice + 1).
 5. Generar la imagen sin pasar por matplotlib (array → resize) es más rápido, pero cambia la entrada → solo junto con re-entrenamiento.
 
 ## Referencias externas útiles

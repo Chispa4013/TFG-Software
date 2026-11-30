@@ -39,7 +39,7 @@ Arquitectura y pipeline completos: [docs/DESIGN.md](docs/DESIGN.md).
 ## Invariantes que NO se pueden romper
 
 1. **Orden de clases** = orden alfabético de carpetas por nombre científico (`image_dataset_from_directory`).
-   `lista_pajaros` en `app.py` y las fotos `N.jpg` dependen de ese orden. Las 50 clases y su índice están en `docs/DESIGN.md` §5.
+   `static/models/especies.json` (orden = índice de salida) y las fotos `N.jpg` (N = índice + 1) dependen de ese orden; lo vigila `tests/test_especies.py`. Las 50 clases y su índice están en `docs/DESIGN.md` §5.
 2. La arquitectura en `cargar_modelo()` debe coincidir capa a capa con la del entrenamiento o `load_weights` falla.
 3. El preprocesado de inferencia debe replicar el de entrenamiento: vive en `aplicación_TFG_AlbaBird/preprocesado.py` y lo vigila `tests/test_paridad_preprocesado.py` (`python -m unittest discover -s tests`). Cualquier cambio exige re-entrenar y documentarlo.
 4. No modificar ni re-subir el `.h5` sin que el usuario lo pida.

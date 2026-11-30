@@ -107,11 +107,11 @@ Nombres comunes incorrectos (el notebook los tiene bien):
 - `Lanius_meridionalis` → "Alcaudón común" ✗ → **Alcaudón real / meridional** ("Alcaudón común" es *Lanius senator*).
 - `Lullula_arborea` → "Terrera común" ✗ → **Totovía** ("Terrera común" es *Calandrella brachydactyla*).
 Revisar el resto contra la lista SEO/BirdLife. Comprobar también que las fotos `N.jpg` correspondan.
-Estado: abierto.
+Estado: corregido (#6): «Alcaudón real», «Totovía», y también «Ruiseñor bastardo» y «Chocha perdiz» (fichas del MITECO). Sin cambios, por ser variantes de uso: Ánade real, Bisbita común, Tarabilla común, Mito común (ver #6). Las 50 fotos revisadas a mano: todas corresponden a su especie.
 
 ### KI-16 · Baja · `app.py`, `templates/upload.html`
 Lista de clases hardcodeada en vez de guardarse junto al modelo (`class_names.json`). Rutas `static/...` en plantillas sin `url_for`. Plantillas `*.bak` duplicadas.
-Estado: abierto.
+Estado: parcial (#6): la lista de especies vive en `static/models/especies.json` y el nombre científico se muestra con espacio. Quedan las rutas `static/...` sin `url_for` y las plantillas `*.bak` (#5).
 
 ### KI-17 · Baja (diseño) · `app.py` `cargar_modelo`
 Para inferencia sobran `trainable`/congelado y `compile`. La cabeza `Flatten` sobre 8×8×2048 crea una `Dense(128)` de ~16.8 M parámetros: `GlobalAveragePooling2D` sería más pequeño y suele generalizar mejor (requiere re-entrenar).

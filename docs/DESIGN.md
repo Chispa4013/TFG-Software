@@ -105,8 +105,8 @@ Orden alfabético por nombre científico (lo impone `image_dataset_from_director
 
 | # | Científico | Común (app) | | # | Científico | Común (app) |
 |---|---|---|---|---|---|---|
-| 0 | Accipiter nisus | Gavilán común | | 25 | Lanius meridionalis | Alcaudón común ⚠ KI-15 |
-| 1 | Aegithalos caudatus | Mito común | | 26 | Lullula arborea | Terrera común ⚠ KI-15 |
+| 0 | Accipiter nisus | Gavilán común | | 25 | Lanius meridionalis | Alcaudón real (corregido, KI-15) |
+| 1 | Aegithalos caudatus | Mito común | | 26 | Lullula arborea | Totovía (corregido, KI-15) |
 | 2 | Alauda arvensis | Alondra común | | 27 | Luscinia megarhynchos | Ruiseñor común |
 | 3 | Alectoris rufa | Perdiz roja | | 28 | Merops apiaster | Abejaruco europeo |
 | 4 | Anas platyrhynchos | Ánade real | | 29 | Milvus migrans | Milano negro |
@@ -116,13 +116,13 @@ Orden alfabético por nombre científico (lo impone `image_dataset_from_director
 | 8 | Asio otus | Búho chico | | 33 | Passer domesticus | Gorrión común |
 | 9 | Buteo buteo | Busardo ratonero | | 34 | Pernis apivorus | Abejero europeo |
 | 10 | Carduelis carduelis | Jilguero europeo | | 35 | Phoenicurus ochruros | Colirrojo tizón |
-| 11 | Cettia cetti | Cetia ruiseñor | | 36 | Phylloscopus collybita | Mosquitero común |
+| 11 | Cettia cetti | Ruiseñor bastardo | | 36 | Phylloscopus collybita | Mosquitero común |
 | 12 | Charadrius dubius | Chorlitejo chico | | 37 | Pica pica | Urraca común |
 | 13 | Circus pygargus | Aguilucho cenizo | | 38 | Pluvialis apricaria | Chorlito dorado europeo |
 | 14 | Columba livia | Paloma bravía | | 39 | Pyrrhocorax pyrrhocorax | Chova piquirroja |
 | 15 | Corvus corax | Cuervo grande | | 40 | Regulus regulus | Reyezuelo sencillo |
 | 16 | Cuculus canorus | Cuco común | | 41 | Saxicola rubicola | Tarabilla común |
-| 17 | Cyanistes caeruleus | Herrerillo común | | 42 | Scolopax rusticola | Becada común |
+| 17 | Cyanistes caeruleus | Herrerillo común | | 42 | Scolopax rusticola | Chocha perdiz |
 | 18 | Delichon urbicum | Avión común | | 43 | Streptopelia turtur | Tórtola europea |
 | 19 | Emberiza cirlus | Escribano soteño | | 44 | Sturnus vulgaris | Estornino pinto |
 | 20 | Erithacus rubecula | Petirrojo europeo | | 45 | Tachymarptis melba | Vencejo real |
