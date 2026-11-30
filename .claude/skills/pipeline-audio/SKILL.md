@@ -25,7 +25,7 @@ Ojo: val/test se evaluaron con el espectrograma del **audio completo** (carpeta 
 
 `aplicación_TFG_AlbaBird/preprocesado.py` reproduce la cadena anterior (incluido el ida y vuelta por WAV de 16 bits y el resize bilinear sin antialias de TF). `app.py` lo usa vía `audio_a_imagenes(ruta)`. Antes de #1 la app hacía otra cosa (todo a 16 kHz, sin centrar, resize nearest, doble JPG: KI-01..03).
 
-Verificación: `python -m unittest discover -s tests -v` ejecuta las funciones **originales del notebook** como referencia y exige imágenes idénticas (±1/255). Limitación conocida: usa audio sintético y el resize se ha implementado según la semántica de `tf.image.resize`, sin compararlo con TensorFlow (no instalado aquí).
+Verificación: `python -m unittest discover -s tests -v` ejecuta las funciones **originales del notebook** como referencia y exige imágenes idénticas (±1/255). Verificado además: el resize propio coincide con `tf.image.resize` (dif. máx. 1,5e-5) y el modelo real carga y predice sobre la salida (probabilidades suman 1). Limitación conocida: los tests usan audio sintético, no grabaciones reales.
 
 ## Reglas al modificar
 
