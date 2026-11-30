@@ -10,7 +10,7 @@ iguales si está centrado) y si hay desbordamiento horizontal. Con
 páginas muy altas la captura puede tardar: usar alto 1100 en escritorio. Variable EDGE para otra ruta de Edge.
 """
 import os
-import base64, json, subprocess, sys, tempfile, time, urllib.request
+import base64, json, shutil, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 from websockets.sync.client import connect
 
@@ -84,3 +84,8 @@ try:
     print("CDP desborde horizontal:", ancho_pag > ancho, "| captura:", salida)
 finally:
     edge.terminate()
+    try:
+        edge.wait(timeout=15)
+    except subprocess.TimeoutExpired:
+        edge.kill()
+    shutil.rmtree(perfil, ignore_errors=True)  # el perfil temporal de Edge llega a pesar cientos de MB

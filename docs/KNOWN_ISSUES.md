@@ -14,7 +14,7 @@ Fase 1 (despliegue, estética y modelo en la app) · Fase 2 (resto).
 | Issue | Cubre | Fase |
 |---|---|---|
 | #1 Igualar el preprocesado de inferencia | KI-01, 02, 03 | 1 (hecho) |
-| #2 Inferencia robusta | KI-05, 09 | 1 (en curso) |
+| #2 Inferencia robusta | KI-05, 09 | 1 (hecho; umbral por calibrar en #8) |
 | #3 App ejecutable en producción | KI-06, 08, 10, 14, 18 | 1 (hecho) |
 | #4 Subida segura y limpieza | KI-07, 12 | 1 (en curso) |
 | #5 Renovar la interfaz | KI-11, 13, 16 | 1 (hecho) |
